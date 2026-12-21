@@ -1,60 +1,73 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prompt 88 | Cute Minibar</title>
+<title>Prompt 88 Minibar</title>
 <style>
-:root{--purple:#a58bd4;--pink:#f3a9c8;--ink:#51465e}
 *{box-sizing:border-box}
-body{margin:0;background:#fffafd;color:var(--ink);font-family:Arial,sans-serif}
-header{text-align:center;padding:24px;background:linear-gradient(120deg,#f8cce0,#e2d7fa,#cceafa,#d5f0d9)}
+body{margin:0;background:#fff9fd;color:#574b65;font-family:Arial,sans-serif}
+header{text-align:center;padding:24px 12px;background:linear-gradient(120deg,#ffd9e9,#e8dcff,#d5f0ff,#d9f4dc)}
 header .logo{font-size:38px}
-header h1{margin:5px;font-size:25px}
-header p{margin:5px;font-size:13px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white;position:sticky;top:0;z-index:2}
-nav button{border:0;border-radius:13px;padding:12px 14px;background:#f2edf8;color:var(--ink);white-space:nowrap;font-weight:bold}
-nav button.active{background:var(--purple);color:white}
-main{max-width:1050px;margin:auto;padding:15px}
-.panel{background:white;border:1px solid #f0e8f4;border-radius:19px;padding:17px;margin-bottom:15px;box-shadow:0 4px 16px #8d759012}
-h2{font-size:19px;margin:0 0 14px}
+header h1{margin:6px 0;font-size:24px}
+header p{margin:0;font-size:13px}
+nav{display:flex;gap:7px;padding:11px;background:white;overflow-x:auto;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;border-radius:12px;padding:12px;background:#f3edf9;color:#574b65;font-weight:bold;cursor:pointer}
+nav button.active{background:#a58bd4;color:white}
+main{max-width:1050px;margin:auto;padding:14px}
+.panel{background:white;border:1px solid #eee5f3;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px #8d759012}
+h2{font-size:18px;margin:0 0 13px}
 label{display:block;font-size:13px;font-weight:bold;margin:11px 0 5px}
-input,select{width:100%;padding:12px;border:1px solid #e7ddeb;border-radius:11px;font-size:15px;background:white;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
-.product{border-radius:17px;padding:13px;text-align:center;border:1px solid #eee5f2;background:#fffafd}
-.product:nth-child(4n+1){background:#fff1f6}
-.product:nth-child(4n+2){background:#f5f0ff}
+input,select{width:100%;padding:12px;border:1px solid #e7ddeb;border-radius:11px;font-size:15px;background:white;color:#574b65}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.product{border-radius:16px;padding:13px;text-align:center;background:#fff2f7;border:1px solid #f2e6f0}
+.product:nth-child(4n+2){background:#f4efff}
 .product:nth-child(4n+3){background:#eff9ff}
-.product:nth-child(4n){background:#f1faf1}
-.emoji{font-size:34px}
+.product:nth-child(4n){background:#f0faef}
+.emoji{font-size:32px}
 .product h3{font-size:15px;margin:7px 0}
-.product p{font-size:13px;margin:5px 0;color:#81728e}
-.qty{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:10px}
-.qty button{width:34px;height:34px;border:0;border-radius:50%;background:white;font-size:20px;color:var(--ink)}
-.action,.secondary{border:0;border-radius:12px;padding:12px 16px;font-weight:bold;cursor:pointer}
-.action{background:var(--purple);color:white}
-.secondary{background:#f1eafa;color:var(--ink)}
+.product p{font-size:13px;margin:5px}
+.qty{display:flex;justify-content:center;align-items:center;gap:13px;margin-top:9px}
+.qty button{border:0;border-radius:50%;width:34px;height:34px;background:white;font-size:20px;color:#574b65;cursor:pointer}
+.action,.secondary,.danger{border:0;border-radius:12px;padding:12px 15px;font-weight:bold;cursor:pointer}
+.action{background:#a58bd4;color:white}
+.secondary{background:#f1eafa;color:#574b65}
+.danger{background:#ffe5eb;color:#b64e6c}
 .full{width:100%;margin-top:10px}
-.total{font-size:27px;font-weight:bold;color:#9476c6;margin:8px 0 14px}
-.muted{font-size:13px;color:#93899b}
-.hidden{display:none!important}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}
-td,th{padding:10px 7px;border-bottom:1px solid #f0eaf3;text-align:left;vertical-align:top}
-th{background:#faf6fc}
-.scroll{overflow-x:auto}
-.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#f1eafa;font-size:12px}
-.paid{background:#e2f5e8;color:#34784c}
-.unpaid{background:#ffe7ed;color:#b44f6a}
-.notice{background:#fff7df;padding:12px;border-radius:13px;font-size:13px;line-height:1.6}
-.empty{text-align:center;padding:20px;color:#998da2}
-.choice{display:flex;gap:9px;flex-wrap:wrap}
-.choice label{margin:0;display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid #e7ddeb;border-radius:12px;font-weight:normal}
+.total{font-size:27px;font-weight:bold;color:#9577c4;margin:8px 0}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice label{display:flex;align-items:center;gap:6px;border:1px solid #eadfee;border-radius:12px;padding:10px;font-weight:normal;margin:0}
 .choice input{width:auto;margin:0}
-footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
-@media(max-width:500px){main{padding:10px}.panel{padding:14px}header h1{font-size:22px}}
+.hidden{display:none!important}
+.muted{font-size:13px;color:#96899f}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;font-size:12px;background:#eee8f7}
+.paid{background:#e0f4e5;color:#34784c}
+.unpaid{background:#ffe5eb;color:#b64e6c}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px;font-size:13px}
+td,th{padding:10px 7px;border-bottom:1px solid #eee8f2;text-align:left;vertical-align:middle}
+th{background:#faf6fc}
+.smallbtn{border:0;border-radius:8px;padding:7px 9px;background:#eee7fa;color:#604e7a;cursor:pointer;margin:2px}
+.empty{text-align:center;padding:20px;color:#998da2}
+.notice{padding:12px;background:#fff7df;border-radius:12px;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
+.modal{position:fixed;inset:0;background:#33263b99;z-index:20;display:none;overflow:auto;padding:15px}
+.modal.show{display:block}
+.modalbox{max-width:440px;margin:20px auto;background:white;border-radius:20px;padding:16px}
+.receipt{background:#fffafd;border:1px solid #f0e1ee;border-radius:14px;padding:22px;color:#574b65}
+.receipt-head{text-align:center}
+.receipt-head .logo{font-size:32px}
+.receipt-head h2{color:#9875bd;margin:5px}
+.receipt-line{display:flex;justify-content:space-between;gap:10px;margin:10px 0;font-size:13px}
+.receipt table{min-width:0;font-size:13px}
+.receipt td,.receipt th{padding:9px 4px}
+.receipt .grand{font-size:25px;font-weight:bold;color:#9875bd}
+.receipt-foot{text-align:center;color:#9875bd;margin-top:20px;font-weight:bold}
+@media(max-width:500px){main{padding:9px}.panel{padding:13px}header h1{font-size:21px}}
 </style>
 </head>
 <body>
@@ -63,20 +76,23 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
  <h1>My Cute Minibar</h1>
  <p>♡ PROMPT 88 · MINIBAR MANAGEMENT ♡</p>
 </header>
+
 <nav>
  <button class="active" onclick="showTab('sale',this)">🛒 ขายสินค้า</button>
  <button onclick="showTab('stock',this)">📦 เติมสต๊อก</button>
  <button onclick="showTab('history',this)">📋 ประวัติ</button>
  <button onclick="showTab('report',this)">💖 รายงาน</button>
+ <button onclick="showTab('manage',this)">⚙️ จัดการข้อมูล</button>
 </nav>
+
 <main>
 <section id="sale">
  <div class="panel">
   <h2>🌷 ข้อมูลการขาย</h2>
-  <label for="room">เลขห้องพัก</label>
+  <label>เลขห้องพัก</label>
   <input id="room" placeholder="พิมพ์เลขห้อง เช่น 8827">
-  <label for="staff">ชื่อพนักงาน</label>
-  <input id="staff" placeholder="ชื่อพนักงานผู้ทำรายการ">
+  <label>ชื่อพนักงาน</label>
+  <input id="staff" placeholder="ชื่อพนักงาน">
  </div>
  <div class="panel">
   <h2>🍬 เลือกสินค้ามินิบาร์</h2>
@@ -98,7 +114,7 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
    <label><input type="radio" name="payStatus" value="ชำระแล้ว"> ✅ ชำระแล้ว</label>
    <label><input type="radio" name="payStatus" value="ยังไม่ชำระ" checked> ⏳ ยังไม่ชำระ</label>
   </div>
-  <button class="action full" onclick="checkout()">💗 บันทึกการขาย</button>
+  <button class="action full" onclick="checkout()">💗 บันทึกการขายและสร้างใบเสร็จ</button>
   <button class="secondary full" onclick="clearCart()">ล้างรายการที่เลือก</button>
  </div>
 </section>
@@ -106,11 +122,11 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
 <section id="stock" class="hidden">
  <div class="panel">
   <h2>🚚 รับสินค้าเข้า</h2>
-  <label for="stockProduct">เลือกสินค้า</label>
+  <label>เลือกสินค้า</label>
   <select id="stockProduct"></select>
-  <label for="stockAmount">จำนวนที่รับเข้า (ชิ้น)</label>
+  <label>จำนวนที่รับเข้า (ชิ้น)</label>
   <input id="stockAmount" type="number" min="1" step="1" placeholder="เช่น 20">
-  <label for="stockStaff">ชื่อพนักงานผู้เติมสินค้า</label>
+  <label>ชื่อพนักงาน</label>
   <input id="stockStaff" placeholder="ชื่อพนักงาน">
   <button class="action full" onclick="addStock()">📦 บันทึกสินค้าเข้า</button>
  </div>
@@ -123,15 +139,15 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
 <section id="history" class="hidden">
  <div class="panel">
   <h2>🔎 ค้นหาประวัติ</h2>
-  <label for="roomSearch">ค้นหาด้วยเลขห้อง</label>
+  <label>ค้นหาด้วยเลขห้อง</label>
   <input id="roomSearch" placeholder="เช่น 8827" oninput="renderHistory()">
-  <label for="typeSearch">ประเภท</label>
+  <label>ประเภท</label>
   <select id="typeSearch" onchange="renderHistory()">
    <option value="ทั้งหมด">ทั้งหมด</option>
    <option value="ขาย">ขายสินค้า</option>
    <option value="เติมสต๊อก">เติมสต๊อก</option>
   </select>
-  <label for="statusSearch">สถานะชำระเงิน</label>
+  <label>สถานะการชำระเงิน</label>
   <select id="statusSearch" onchange="renderHistory()">
    <option value="ทั้งหมด">ทั้งหมด</option>
    <option value="ชำระแล้ว">ชำระแล้ว</option>
@@ -139,7 +155,7 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
   </select>
  </div>
  <div class="panel">
-  <h2>📒 ประวัติรายการย้อนหลัง</h2>
+  <h2>📒 ประวัติรายการ</h2>
   <div id="historyList"></div>
  </div>
 </section>
@@ -149,8 +165,8 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
   <h2>🎀 สรุปยอดขาย</h2>
   <p>ยอดขายวันนี้</p><div class="total" id="todayTotal">0 บาท</div>
   <p>ยอดขายเดือนนี้</p><div class="total" id="monthTotal">0 บาท</div>
-  <p>จำนวนรายการขายทั้งหมด: <b id="saleCount">0</b></p>
-  <p>ยอดที่ชำระแล้ว: <b id="paidTotal">0 บาท</b></p>
+  <p>จำนวนรายการขาย: <b id="saleCount">0</b></p>
+  <p>ยอดชำระแล้ว: <b id="paidTotal">0 บาท</b></p>
   <p>ยอดค้างชำระ: <b id="unpaidTotal">0 บาท</b></p>
  </div>
  <div class="panel">
@@ -159,11 +175,40 @@ footer{text-align:center;padding:15px;color:#a395ad;font-size:12px}
  </div>
 </section>
 
+<section id="manage" class="hidden">
+ <div class="panel">
+  <h2>✏️ แก้ไขสถานะการชำระเงิน</h2>
+  <p class="muted">ค้นหารายการขาย แล้วเปลี่ยนสถานะได้</p>
+  <label>ค้นหาด้วยเลขห้อง</label>
+  <input id="editSearch" placeholder="เช่น 8827" oninput="renderEdit()">
+  <div id="editList"></div>
+ </div>
+ <div class="panel">
+  <h2>🗑️ ล้างประวัติ</h2>
+  <p class="muted">ลบประวัติทั้งหมด แต่เก็บสต๊อกปัจจุบันไว้</p>
+  <button class="danger full" onclick="clearHistory()">ล้างประวัติทั้งหมด</button>
+ </div>
+ <div class="panel">
+  <h2>🔄 รีเซ็ตระบบทั้งหมด</h2>
+  <p class="muted">ลบประวัติทั้งหมดและตั้งสต๊อกทุกชนิดเป็น 0</p>
+  <button class="danger full" onclick="resetAll()">รีเซ็ตระบบทั้งหมด</button>
+ </div>
+ <div class="notice">⚠️ การลบข้อมูลไม่สามารถกู้คืนได้</div>
+</section>
+
 <div class="notice">
- 💡 เวอร์ชันนี้เก็บข้อมูลในเบราว์เซอร์ของแต่ละเครื่อง ยังไม่แชร์ข้อมูลระหว่างพนักงาน ต้องเชื่อมฐานข้อมูลออนไลน์ก่อนใช้งานร่วมกัน
+ 💡 ข้อมูลเวอร์ชันนี้เก็บในเบราว์เซอร์เครื่องนี้ ยังไม่ซิงก์กับเครื่องอื่น
 </div>
 </main>
 <footer>Made with ♡ for Prompt 88</footer>
+
+<div class="modal" id="receiptModal">
+ <div class="modalbox">
+  <div id="receiptContent"></div>
+  <button class="action full" onclick="downloadReceipt()">📸 บันทึกใบเสร็จเป็นรูปภาพ</button>
+  <button class="secondary full" onclick="closeReceipt()">ปิดใบเสร็จ</button>
+ </div>
+</div>
 
 <script>
 const initialProducts=[
@@ -176,6 +221,7 @@ const initialProducts=[
 {id:7,name:'มาม่าต้มยำกุ้ง',emoji:'🍜',price:50,stock:0},
 {id:8,name:'มาม่าหมูสับ',emoji:'🍲',price:50,stock:0}
 ];
+
 function load(key,fallback){
  try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}
  catch(e){return fallback}
@@ -186,7 +232,9 @@ let products=initialProducts.map(p=>{
  return {...p,stock:old?Math.max(0,Number(old.stock)||0):0};
 });
 let history=load('minibarHistory',[]);
+if(!Array.isArray(history))history=[];
 let cart={};
+let currentReceipt=null;
 
 function safe(v){
  return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -230,23 +278,35 @@ function renderHistory(){
  const query=document.getElementById('roomSearch').value.trim().toLowerCase();
  const type=document.getElementById('typeSearch').value;
  const status=document.getElementById('statusSearch').value;
- const rows=history.slice().reverse().filter(h=>{
-  const matchRoom=!query||String(h.room||'').toLowerCase().includes(query);
-  const matchType=type==='ทั้งหมด'||h.type===type;
-  const matchStatus=status==='ทั้งหมด'||h.payStatus===status;
-  return matchRoom&&matchType&&matchStatus;
- });
+ const rows=history.map((h,i)=>({...h,index:i})).reverse().filter(h=>
+ (!query||String(h.room||'').toLowerCase().includes(query))&&
+ (type==='ทั้งหมด'||h.type===type)&&
+ (status==='ทั้งหมด'||h.type!=='ขาย'||h.payStatus===status)
+ );
  document.getElementById('historyList').innerHTML=rows.length?
- '<div class="scroll"><table><tr><th>วันและเวลา</th><th>ประเภท</th><th>ห้อง</th><th>รายละเอียด</th><th>ยอด</th><th>วิธีจ่าย</th><th>สถานะ</th><th>พนักงาน</th></tr>'+
+ '<div class="scroll"><table><tr><th>วันและเวลา</th><th>ประเภท</th><th>ห้อง</th><th>รายละเอียด</th><th>ยอด</th><th>วิธีจ่าย</th><th>สถานะ</th><th>ใบเสร็จ</th></tr>'+
  rows.map(h=>`<tr><td>${safe(h.date)}</td><td>${safe(h.type)}</td>
  <td>${h.room?safe(h.room):'-'}</td><td>${safe(h.detail)}</td><td>${h.total||0} บาท</td>
  <td>${safe(h.payment||'-')}</td><td>${h.type==='ขาย'?`<span class="pill ${h.payStatus==='ชำระแล้ว'?'paid':'unpaid'}">${safe(h.payStatus||'ยังไม่ระบุ')}</span>`:'-'}</td>
- <td>${safe(h.staff)}</td></tr>`).join('')+'</table></div>':
+ <td>${h.type==='ขาย'?`<button class="smallbtn" onclick="openReceipt(${h.index})">ดูใบเสร็จ</button>`:'-'}</td></tr>`).join('')+'</table></div>':
  '<div class="empty">ยังไม่พบประวัติ 💗</div>';
 }
+function renderEdit(){
+ const query=document.getElementById('editSearch').value.trim().toLowerCase();
+ const rows=history.map((h,i)=>({...h,index:i})).filter(h=>
+ h.type==='ขาย'&&(!query||String(h.room||'').toLowerCase().includes(query))
+ ).reverse();
+ document.getElementById('editList').innerHTML=rows.length?
+ '<div class="scroll"><table><tr><th>วันเวลา</th><th>ห้อง</th><th>ยอด</th><th>วิธีจ่าย</th><th>สถานะ</th></tr>'+
+ rows.map(h=>`<tr><td>${safe(h.date)}</td><td>${safe(h.room)}</td><td>${h.total} บาท</td>
+ <td>${safe(h.payment||'-')}</td><td><select onchange="changeStatus(${h.index},this.value)">
+ <option value="ยังไม่ชำระ" ${h.payStatus!=='ชำระแล้ว'?'selected':''}>ยังไม่ชำระ</option>
+ <option value="ชำระแล้ว" ${h.payStatus==='ชำระแล้ว'?'selected':''}>ชำระแล้ว</option>
+ </select></td></tr>`).join('')+'</table></div>':
+ '<div class="empty">ไม่พบรายการขาย 💗</div>';
+}
 function renderReport(){
- const now=new Date();
- const sales=history.filter(h=>h.type==='ขาย');
+ const now=new Date(),sales=history.filter(h=>h.type==='ขาย');
  const inMonth=h=>{const d=new Date(h.time);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()};
  const inDay=h=>new Date(h.time).toDateString()===now.toDateString();
  document.getElementById('todayTotal').textContent=sales.filter(inDay).reduce((s,h)=>s+h.total,0)+' บาท';
@@ -259,7 +319,7 @@ function renderReport(){
  const best=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
  document.getElementById('bestSellers').innerHTML=best.length?best.map(([n,q])=>`<p>🍬 ${safe(n)} — ${q} ชิ้น</p>`).join(''):'<p class="muted">ยังไม่มีข้อมูลการขาย</p>';
 }
-function render(){renderProducts();renderCart();renderStock();renderHistory();renderReport()}
+function render(){renderProducts();renderCart();renderStock();renderHistory();renderEdit();renderReport()}
 function changeQty(id,delta){
  const p=products.find(x=>x.id===id),next=(cart[id]||0)+delta;
  if(next<0)return;
@@ -267,6 +327,11 @@ function changeQty(id,delta){
  cart[id]=next;renderProducts();renderCart();
 }
 function clearCart(){cart={};render()}
+function nextReceiptNo(){
+ const n=Number(localStorage.getItem('minibarReceiptCounter')||0)+1;
+ localStorage.setItem('minibarReceiptCounter',String(n));
+ return 'MB-'+String(n).padStart(5,'0');
+}
 function checkout(){
  const items=products.filter(p=>(cart[p.id]||0)>0);
  if(!items.length)return alert('กรุณาเลือกสินค้าก่อน');
@@ -278,23 +343,26 @@ function checkout(){
  if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
  if(items.some(p=>cart[p.id]>p.stock))return alert('สต๊อกสินค้าไม่เพียงพอ');
  const total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
- const detail=items.map(p=>p.name+' × '+cart[p.id]).join(', ');
- items.forEach(p=>p.stock-=cart[p.id]);
  const now=new Date();
- history.push({
- type:'ขาย',room,staff,total,detail,payment,payStatus,
- items:items.map(p=>({name:p.name,qty:cart[p.id],price:p.price})),
+ const sale={
+ type:'ขาย',receiptNo:nextReceiptNo(),room,staff,total,payment,payStatus,
+ items:items.map(p=>({name:p.name,emoji:p.emoji,qty:cart[p.id],price:p.price})),
+ detail:items.map(p=>p.name+' × '+cart[p.id]).join(', '),
  date:now.toLocaleString('th-TH'),time:now.toISOString()
- });
+ };
+ items.forEach(p=>p.stock-=cart[p.id]);
+ history.push(sale);
  cart={};save();render();
  document.getElementById('room').value='';
- alert('บันทึกการขายแล้ว 💗\nห้อง '+room+'\nยอด '+total+' บาท\nวิธีจ่าย: '+payment+'\nสถานะ: '+payStatus);
+ currentReceipt=sale;
+ displayReceipt(sale);
+ document.getElementById('receiptModal').classList.add('show');
 }
 function addStock(){
  const id=Number(document.getElementById('stockProduct').value);
  const amount=Number(document.getElementById('stockAmount').value);
  const staff=document.getElementById('stockStaff').value.trim();
- if(!Number.isInteger(amount)||amount<=0)return alert('กรุณากรอกจำนวนเป็นจำนวนเต็มมากกว่า 0');
+ if(!Number.isInteger(amount)||amount<=0)return alert('กรุณากรอกจำนวนเต็มมากกว่า 0');
  if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
  const p=products.find(x=>x.id===id);
  p.stock+=amount;
@@ -303,6 +371,119 @@ function addStock(){
  date:now.toLocaleString('th-TH'),time:now.toISOString()});
  document.getElementById('stockAmount').value='';
  save();render();alert('เติมสต๊อกเรียบร้อย 🌷');
+}
+function changeStatus(index,value){
+ if(!['ชำระแล้ว','ยังไม่ชำระ'].includes(value))return;
+ history[index].payStatus=value;
+ save();render();
+}
+function clearHistory(){
+ if(!confirm('ยืนยันลบประวัติการขายและเติมสต๊อกทั้งหมดใช่ไหม?'))return;
+ history=[];save();render();alert('ล้างประวัติเรียบร้อย 💗');
+}
+function resetAll(){
+ if(!confirm('ยืนยันรีเซ็ตระบบทั้งหมด? ประวัติจะถูกลบและสต๊อกจะกลับเป็น 0'))return;
+ if(!confirm('ยืนยันอีกครั้ง ข้อมูลที่ลบจะกู้คืนไม่ได้'))return;
+ history=[];products.forEach(p=>p.stock=0);cart={};save();render();
+ alert('รีเซ็ตระบบเรียบร้อย 🌷');
+}
+function displayReceipt(sale){
+ currentReceipt=sale;
+ const items=sale.items||[];
+ document.getElementById('receiptContent').innerHTML=`
+ <div class="receipt" id="receiptPaper">
+  <div class="receipt-head">
+   <div class="logo">🧸🍓🥤</div>
+   <h2>PROMPT 88</h2>
+   <b>MINIBAR RECEIPT</b>
+   <p style="font-size:12px;color:#9875bd">♡ Thank you ♡</p>
+  </div>
+  <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+  <div class="receipt-line"><span>เลขที่ใบเสร็จ</span><b>${safe(sale.receiptNo||'ใบเสร็จเดิม')}</b></div>
+  <div class="receipt-line"><span>ห้องพัก</span><b>${safe(sale.room)}</b></div>
+  <div class="receipt-line"><span>วันที่</span><b>${safe(sale.date)}</b></div>
+  <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+  <b>รายการสินค้า</b>
+  <table style="margin-top:8px">
+   <tr><th>รายการ</th><th>จำนวน</th><th style="text-align:right">ราคา</th></tr>
+   ${items.map(i=>`<tr><td>${safe(i.emoji||'🍬')} ${safe(i.name)}</td><td>${i.qty}</td><td style="text-align:right">${i.qty*i.price} ฿</td></tr>`).join('')}
+  </table>
+  <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+  <div class="receipt-line"><b>ยอดรวมทั้งหมด</b><span class="grand">${sale.total} ฿</span></div>
+  <div class="receipt-line"><span>วิธีชำระเงิน</span><b>${safe(sale.payment||'-')}</b></div>
+  <div class="receipt-line"><span>สถานะการชำระ</span><b>${safe(sale.payStatus||'ยังไม่ระบุ')}</b></div>
+  <div class="receipt-line"><span>พนักงาน</span><b>${safe(sale.staff)}</b></div>
+  <div class="receipt-foot">Thank you ♡<br><small>Prompt 88 Minibar Management</small></div>
+ </div>`;
+}
+function openReceipt(index){
+ const sale=history[index];
+ if(!sale)return;
+ displayReceipt(sale);
+ document.getElementById('receiptModal').classList.add('show');
+}
+function closeReceipt(){document.getElementById('receiptModal').classList.remove('show')}
+function xmlSafe(v){
+ return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function downloadReceipt(){
+ if(!currentReceipt)return;
+ const s=currentReceipt,items=s.items||[];
+ const width=700, rowH=48;
+ const height=470+items.length*rowH;
+ let rows=items.map((i,n)=>`
+ <text x="55" y="${310+n*rowH}" font-size="22">${xmlSafe(i.emoji||'🍬')} ${xmlSafe(i.name)}</text>
+ <text x="480" y="${310+n*rowH}" text-anchor="middle" font-size="22">${i.qty}</text>
+ <text x="640" y="${310+n*rowH}" text-anchor="end" font-size="22">${i.qty*i.price} ฿</text>
+ <line x1="45" y1="${325+n*rowH}" x2="655" y2="${325+n*rowH}" stroke="#eaddea" stroke-dasharray="5 5"/>`).join('');
+ const bottom=310+items.length*rowH+15;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+ <rect width="100%" height="100%" rx="25" fill="#fffafd"/>
+ <rect x="18" y="18" width="664" height="${height-36}" rx="22" fill="none" stroke="#ead8eb" stroke-width="2"/>
+ <text x="350" y="85" text-anchor="middle" font-size="52">🧸🍓🥤</text>
+ <text x="350" y="130" text-anchor="middle" font-size="32" font-weight="bold" fill="#9875bd">PROMPT 88</text>
+ <text x="350" y="165" text-anchor="middle" font-size="22" fill="#76647e">MINIBAR RECEIPT ♡</text>
+ <line x1="45" y1="195" x2="655" y2="195" stroke="#d9c9df" stroke-dasharray="7 6"/>
+ <g fill="#574b65" font-size="20">
+ <text x="55" y="230">Receipt: ${xmlSafe(s.receiptNo||'-')}</text>
+ <text x="55" y="265">Room: ${xmlSafe(s.room)}</text>
+ <text x="400" y="265">Date: ${xmlSafe(s.date)}</text>
+ </g>
+ <text x="55" y="295" font-size="20" font-weight="bold" fill="#9875bd">ITEM</text>
+ <text x="480" y="295" text-anchor="middle" font-size="20" font-weight="bold" fill="#9875bd">QTY</text>
+ <text x="640" y="295" text-anchor="end" font-size="20" font-weight="bold" fill="#9875bd">PRICE</text>
+ ${rows}
+ <line x1="45" y1="${bottom}" x2="655" y2="${bottom}" stroke="#d9c9df" stroke-dasharray="7 6"/>
+ <text x="55" y="${bottom+48}" font-size="25" font-weight="bold" fill="#574b65">TOTAL</text>
+ <text x="640" y="${bottom+50}" text-anchor="end" font-size="34" font-weight="bold" fill="#9875bd">${s.total} THB</text>
+ <g font-size="20" fill="#574b65">
+ <text x="55" y="${bottom+95}">Payment: ${xmlSafe(s.payment||'-')}</text>
+ <text x="55" y="${bottom+130}">Status: ${xmlSafe(s.payStatus||'-')}</text>
+ <text x="55" y="${bottom+165}">Staff: ${xmlSafe(s.staff||'-')}</text>
+ </g>
+ <text x="350" y="${bottom+220}" text-anchor="middle" font-size="25" font-weight="bold" fill="#9875bd">Thank you ♡</text>
+ <text x="350" y="${bottom+250}" text-anchor="middle" font-size="17" fill="#99899f">Prompt 88 Minibar Management</text>
+ </svg>`;
+ const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const img=new Image();
+ img.onload=()=>{
+  const canvas=document.createElement('canvas');
+  canvas.width=width*2;canvas.height=height*2;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(2,2);ctx.drawImage(img,0,0,width,height);
+  URL.revokeObjectURL(url);
+  canvas.toBlob(png=>{
+   if(!png){alert('ไม่สามารถสร้างรูปภาพได้ กรุณาลองอีกครั้ง');return}
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(png);
+   link.download=(s.receiptNo||'minibar-receipt')+'.png';
+   link.click();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  },'image/png');
+ };
+ img.onerror=()=>{URL.revokeObjectURL(url);alert('สร้างรูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง')};
+ img.src=url;
 }
 render();
 </script>
