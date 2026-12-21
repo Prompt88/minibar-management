@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minibar Management ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7fa;color:#594653;font-family:Arial,sans-serif}
+header{background:#f5dce7;padding:25px;text-align:center}
+header h1{color:#a85d7d;margin:0;font-size:30px}
+header p{color:#936b7d}
+main{max-width:850px;margin:auto;padding:20px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+button{border:0;border-radius:12px;padding:11px 16px;background:#bd7896;color:white;cursor:pointer;font-size:14px}
+button.secondary{background:#ead6e0;color:#694b5b}
+input,select{padding:12px;border:1px solid #e8cfda;border-radius:10px;width:100%;background:white;color:#594653}
+label{display:block;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card,.panel{background:white;border:1px solid #f0dce5;border-radius:17px;padding:16px}
+.card{text-align:center}
+.emoji{font-size:34px}
+.price{color:#b66b8c;font-weight:bold}
+.qty{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
+.qty button{padding:7px 13px}
+.total{background:#f8e8ef;padding:18px;border-radius:15px;margin-top:20px}
+.total h2{color:#a85d7d}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+td,th{padding:10px;text-align:left;border-bottom:1px solid #f0dce5}
+small{color:#987b89}
+</style>
+</head>
+<body>
+<header>
+<h1>Minibar ♡</h1>
+<p>MINIBAR MANAGEMENT SYSTEM</p>
+</header>
+<main>
+<nav>
+<button onclick="show('order')">🛍️ รายการมินิบาร์</button>
+<button onclick="show('stock')">📦 สต็อกสินค้า</button>
+<button onclick="show('history')">🧾 ประวัติ</button>
+</nav>
+
+<section id="order">
+<div class="panel">
+<h2>♡ บันทึกมินิบาร์</h2>
+<label>หมายเลขห้อง</label>
+<input id="room" placeholder="เช่น 8827">
+<label>ชื่อพนักงาน</label>
+<input id="staff" placeholder="ชื่อผู้บันทึก">
+</div>
+<h3>เลือกสินค้า</h3>
+<div class="grid" id="products"></div>
+<div class="total">
+<h3>สรุปรายการ</h3>
+<div id="cart"></div>
+<h2>ยอดรวม: <span id="total">฿0</span></h2>
+<button onclick="save()">บันทึกรายการ ♡</button>
+</div>
+</section>
+
+<section id="stock" class="hidden">
+<h2>📦 จัดการสต็อก</h2>
+<div id="stockList"></div>
+</section>
+
+<section id="history" class="hidden">
+<h2>🧾 ประวัติรายการ</h2>
+<div id="historyList"></div>
+</section>
+</main>
+
+<script>
+const defaults=[
+{id:1,name:"Coca-Cola",emoji:"🥤",price:50,stock:30},
+{id:2,name:"Coke Zero",emoji:"🥤",price:50,stock:25},
+{id:3,name:"Lay's",emoji:"🍟",price:50,stock:20},
+{id:4,name:"Mama Tom Yum",emoji:"🍜",price:50,stock:25},
+{id:5,name:"Mama Minced Pork",emoji:"🍜",price:50,stock:25},
+{id:6,name:"Tong Garden",emoji:"🥜",price:50,stock:15}
+];
+let products=JSON.parse(localStorage.getItem("mbProducts")||"null")||defaults;
+let records=JSON.parse(localStorage.getItem("mbRecords")||"[]");
+let cart={};
+
+function persist(){
+localStorage.setItem("mbProducts",JSON.stringify(products));
+localStorage.setItem("mbRecords",JSON.stringify(records));
+}
+function show(id){
+["order","stock","history"].forEach(x=>
+document.getElementById(x).classList.toggle("hidden",x!==id));
+render();
+}
+function render(){
+document.getElementById("products").innerHTML=products.map(p=>`
+<div class="card">
+<div class="emoji">${p.emoji}</div>
+<strong>${p.name}</strong>
+<p class="price">฿${p.price}</p>
+<small>คงเหลือ ${p.stock} ชิ้น</small>
+<div class="qty">
+<button onclick="change(${p.id},-1)">−</button>
+<strong>${cart[p.id]||0}</strong>
+<button onclick="change(${p.id},1)">+</button>
+</div></div>`).join("");
+
+let items=products.filter(p=>cart[p.id]>0);
+document.getElementById("cart").innerHTML=items.map(p=>
+`<p>${p.name} × ${cart[p.id]} = ฿${p.price*cart[p.id]}</p>`
+).join("")||"<small>ยังไม่มีสินค้า</small>";
+
+let total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
+document.getElementById("total").textContent="฿"+total;
+
+document.getElementById("stockList").innerHTML=products.map(p=>`
+<div class="panel" style="margin-bottom:10px">
+<strong>${p.emoji} ${p.name}</strong>
+<p>เหลือ ${p.stock} ชิ้น</p>
+<button onclick="restock(${p.id},1)">+ เติม 1</button>
+<button class="secondary" onclick="restock(${p.id},-1)">− ลด 1</button>
+</div>`).join("");
+
+document.getElementById("historyList").innerHTML=records.map(r=>`
+<div class="panel" style="margin-bottom:10px">
+<strong>ห้อง ${r.room}</strong>
+<p>${r.staff} · ${r.date}</p>
+<p>${r.items.join("<br>")}</p>
+<strong>รวม ฿${r.total}</strong>
+</div>`).join("")||"<small>ยังไม่มีรายการ</small>";
+}
+function change(id,n){
+let p=products.find(x=>x.id===id);
+let next=(cart[id]||0)+n;
+if(next<0||next>p.stock)return;
+cart[id]=next;
+render();
+}
+function restock(id,n){
+let p=products.find(x=>x.id===id);
+p.stock=Math.max(0,p.stock+n);
+persist();render();
+}
+function save(){
+let room=document.getElementById("room").value.trim();
+let staff=document.getElementById("staff").value.trim();
+let items=products.filter(p=>cart[p.id]>0);
+if(!room||!staff||!items.length){
+alert("กรุณากรอกห้อง ชื่อพนักงาน และเลือกสินค้า");return;
+}
+let total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
+records.unshift({
+room,staff,total,
+date:new Date().toLocaleString("th-TH"),
+items:items.map(p=>p.name+" × "+cart[p.id])
+});
+items.forEach(p=>p.stock-=cart[p.id]);
+cart={};
+persist();render();
+alert("บันทึกรายการเรียบร้อย ♡");
+}
+render();
+</script>
+</body>
+</html>
