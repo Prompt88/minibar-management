@@ -3,166 +3,188 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minibar Management ♡</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt 88 | Minibar Management</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff7fa;color:#594653;font-family:Arial,sans-serif}
-header{background:#f5dce7;padding:25px;text-align:center}
-header h1{color:#a85d7d;margin:0;font-size:30px}
-header p{color:#936b7d}
-main{max-width:850px;margin:auto;padding:20px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-button{border:0;border-radius:12px;padding:11px 16px;background:#bd7896;color:white;cursor:pointer;font-size:14px}
-button.secondary{background:#ead6e0;color:#694b5b}
-input,select{padding:12px;border:1px solid #e8cfda;border-radius:10px;width:100%;background:white;color:#594653}
-label{display:block;margin:12px 0 6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.card,.panel{background:white;border:1px solid #f0dce5;border-radius:17px;padding:16px}
-.card{text-align:center}
-.emoji{font-size:34px}
-.price{color:#b66b8c;font-weight:bold}
-.qty{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px}
-.qty button{padding:7px 13px}
-.total{background:#f8e8ef;padding:18px;border-radius:15px;margin-top:20px}
-.total h2{color:#a85d7d}
+body{margin:0;background:#f6f4f8;color:#383342;font-family:Arial,sans-serif}
+header{background:#79658d;color:white;padding:24px 18px;text-align:center}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px;background:white;position:sticky;top:0}
+nav button{border:0;border-radius:12px;padding:11px 15px;background:#eee8f3;color:#5b486c;white-space:nowrap}
+nav button.active{background:#79658d;color:white}
+main{max-width:1000px;margin:auto;padding:16px}
+.panel{background:white;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #00000009}
+h2{font-size:19px;margin-top:0}
+input,select{width:100%;padding:12px;border:1px solid #ddd4e5;border-radius:10px;margin:6px 0 13px;font-size:15px}
+label{font-size:13px;color:#766b80}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.product{border:1px solid #eee5f2;border-radius:14px;padding:13px}
+.product h3{margin:5px 0;font-size:16px}
+.product p{margin:5px 0;color:#79658d;font-size:13px}
+button{cursor:pointer}
+.action{background:#79658d;color:white;border:0;border-radius:10px;padding:10px 14px}
+.secondary{background:#eee8f3;color:#5b486c;border:0;border-radius:9px;padding:8px 12px}
+.qty{display:flex;align-items:center;gap:12px;margin-top:10px}
+.qty button{border:0;border-radius:8px;padding:7px 12px;background:#eee8f3}
+.total{font-size:23px;font-weight:bold;color:#79658d}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:10px 6px;border-bottom:1px solid #eee;text-align:left}
+.low{color:#c05c62}
+.muted{color:#897f91;font-size:13px}
 .hidden{display:none}
-table{width:100%;border-collapse:collapse;margin-top:12px}
-td,th{padding:10px;text-align:left;border-bottom:1px solid #f0dce5}
-small{color:#987b89}
+.notice{background:#fff5df;padding:12px;border-radius:10px;font-size:13px}
 </style>
 </head>
 <body>
 <header>
-<h1>Minibar ♡</h1>
-<p>MINIBAR MANAGEMENT SYSTEM</p>
+<h1>♡ Minibar Management</h1>
+<p>PROMPT 88 · ระบบจัดการมินิบาร์</p>
 </header>
-<main>
+
 <nav>
-<button onclick="show('order')">🛍️ รายการมินิบาร์</button>
-<button onclick="show('stock')">📦 สต็อกสินค้า</button>
-<button onclick="show('history')">🧾 ประวัติ</button>
+<button class="active" onclick="showTab('sale',this)">ขายสินค้า</button>
+<button onclick="showTab('stock',this)">จัดการสต๊อก</button>
+<button onclick="showTab('history',this)">ประวัติรายการ</button>
+<button onclick="showTab('report',this)">รายงาน</button>
 </nav>
 
-<section id="order">
+<main>
+<section id="sale">
 <div class="panel">
-<h2>♡ บันทึกมินิบาร์</h2>
-<label>หมายเลขห้อง</label>
+<h2>บันทึกการขาย</h2>
+<label>เลขห้อง</label>
 <input id="room" placeholder="เช่น 8827">
 <label>ชื่อพนักงาน</label>
-<input id="staff" placeholder="ชื่อผู้บันทึก">
+<input id="staff" placeholder="ชื่อผู้ทำรายการ">
 </div>
-<h3>เลือกสินค้า</h3>
+<div class="panel">
+<h2>เลือกสินค้า</h2>
 <div class="grid" id="products"></div>
-<div class="total">
-<h3>สรุปรายการ</h3>
+</div>
+<div class="panel">
+<h2>สรุปยอดขาย</h2>
 <div id="cart"></div>
-<h2>ยอดรวม: <span id="total">฿0</span></h2>
-<button onclick="save()">บันทึกรายการ ♡</button>
+<p>ยอดรวม</p>
+<div class="total" id="total">0 บาท</div>
+<button class="action" onclick="checkout()">บันทึกการขาย</button>
 </div>
 </section>
 
 <section id="stock" class="hidden">
-<h2>📦 จัดการสต็อก</h2>
+<div class="panel">
+<h2>รับสินค้าเข้า / เติมสต๊อก</h2>
+<label>เลือกสินค้า</label>
+<select id="stockProduct"></select>
+<label>จำนวนที่เติม</label>
+<input id="stockAmount" type="number" min="1" placeholder="กรอกจำนวนสินค้า">
+<label>ชื่อพนักงาน</label>
+<input id="stockStaff" placeholder="ชื่อผู้เติมสินค้า">
+<button class="action" onclick="addStock()">บันทึกสินค้าเข้า</button>
+</div>
+<div class="panel">
+<h2>สต๊อกคงเหลือ</h2>
 <div id="stockList"></div>
+</div>
 </section>
 
 <section id="history" class="hidden">
-<h2>🧾 ประวัติรายการ</h2>
+<div class="panel">
+<h2>ประวัติการขายและเติมสินค้า</h2>
 <div id="historyList"></div>
+</div>
 </section>
+
+<section id="report" class="hidden">
+<div class="panel">
+<h2>รายงานยอดขาย</h2>
+<p>ยอดขายวันนี้</p>
+<div class="total" id="todayTotal">0 บาท</div>
+<p>จำนวนรายการขายทั้งหมด: <b id="saleCount">0</b></p>
+<p>ยอดขายเดือนนี้: <b id="monthTotal">0 บาท</b></p>
+</div>
+</section>
+<p class="notice">หมายเหตุ: ข้อมูลเวอร์ชันนี้บันทึกในเบราว์เซอร์ของเครื่องที่ใช้งานเท่านั้น ควรเชื่อมฐานข้อมูลออนไลน์ก่อนให้พนักงานทุกคนใช้งานร่วมกัน</p>
 </main>
 
 <script>
-const defaults=[
-{id:1,name:"Coca-Cola",emoji:"🥤",price:50,stock:30},
-{id:2,name:"Coke Zero",emoji:"🥤",price:50,stock:25},
-{id:3,name:"Lay's",emoji:"🍟",price:50,stock:20},
-{id:4,name:"Mama Tom Yum",emoji:"🍜",price:50,stock:25},
-{id:5,name:"Mama Minced Pork",emoji:"🍜",price:50,stock:25},
-{id:6,name:"Tong Garden",emoji:"🥜",price:50,stock:15}
+const initial=[
+{id:1,name:'ถั่วสีเขียว',price:50,stock:0},
+{id:2,name:'ถั่วสีแดง',price:50,stock:0},
+{id:3,name:'ถั่วสีม่วง',price:50,stock:0},
+{id:4,name:'เลย์',price:50,stock:0},
+{id:5,name:'โค้กธรรมดา',price:50,stock:0},
+{id:6,name:'โค้กซีโร่',price:50,stock:0},
+{id:7,name:'มาม่าต้มยำกุ้ง',price:50,stock:0},
+{id:8,name:'มาม่าหมูสับ',price:50,stock:0}
 ];
-let products=JSON.parse(localStorage.getItem("mbProducts")||"null")||defaults;
-let records=JSON.parse(localStorage.getItem("mbRecords")||"[]");
+let products=JSON.parse(localStorage.getItem('minibarProducts')||'null')||initial;
+let history=JSON.parse(localStorage.getItem('minibarHistory')||'[]');
 let cart={};
-
-function persist(){
-localStorage.setItem("mbProducts",JSON.stringify(products));
-localStorage.setItem("mbRecords",JSON.stringify(records));
+function save(){
+localStorage.setItem('minibarProducts',JSON.stringify(products));
+localStorage.setItem('minibarHistory',JSON.stringify(history));
 }
-function show(id){
-["order","stock","history"].forEach(x=>
-document.getElementById(x).classList.toggle("hidden",x!==id));
+function showTab(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
 render();
 }
 function render(){
-document.getElementById("products").innerHTML=products.map(p=>`
-<div class="card">
-<div class="emoji">${p.emoji}</div>
-<strong>${p.name}</strong>
-<p class="price">฿${p.price}</p>
-<small>คงเหลือ ${p.stock} ชิ้น</small>
+document.getElementById('products').innerHTML=products.map(p=>`
+<div class="product">
+<h3>${p.name}</h3><p>${p.price} บาท · คงเหลือ ${p.stock}</p>
 <div class="qty">
-<button onclick="change(${p.id},-1)">−</button>
-<strong>${cart[p.id]||0}</strong>
-<button onclick="change(${p.id},1)">+</button>
-</div></div>`).join("");
-
-let items=products.filter(p=>cart[p.id]>0);
-document.getElementById("cart").innerHTML=items.map(p=>
-`<p>${p.name} × ${cart[p.id]} = ฿${p.price*cart[p.id]}</p>`
-).join("")||"<small>ยังไม่มีสินค้า</small>";
-
-let total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
-document.getElementById("total").textContent="฿"+total;
-
-document.getElementById("stockList").innerHTML=products.map(p=>`
-<div class="panel" style="margin-bottom:10px">
-<strong>${p.emoji} ${p.name}</strong>
-<p>เหลือ ${p.stock} ชิ้น</p>
-<button onclick="restock(${p.id},1)">+ เติม 1</button>
-<button class="secondary" onclick="restock(${p.id},-1)">− ลด 1</button>
-</div>`).join("");
-
-document.getElementById("historyList").innerHTML=records.map(r=>`
-<div class="panel" style="margin-bottom:10px">
-<strong>ห้อง ${r.room}</strong>
-<p>${r.staff} · ${r.date}</p>
-<p>${r.items.join("<br>")}</p>
-<strong>รวม ฿${r.total}</strong>
-</div>`).join("")||"<small>ยังไม่มีรายการ</small>";
+<button onclick="changeQty(${p.id},-1)">−</button>
+<b>${cart[p.id]||0}</b>
+<button onclick="changeQty(${p.id},1)">+</button>
+</div></div>`).join('');
+document.getElementById('cart').innerHTML=products.filter(p=>cart[p.id]>0).map(p=>`<p>${p.name} × ${cart[p.id]} = ${p.price*cart[p.id]} บาท</p>`).join('')||'<p class="muted">ยังไม่ได้เลือกสินค้า</p>';
+document.getElementById('total').textContent=products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0)+' บาท';
+document.getElementById('stockProduct').innerHTML=products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+document.getElementById('stockList').innerHTML='<table><tr><th>สินค้า</th><th>คงเหลือ</th><th>สถานะ</th></tr>'+products.map(p=>`<tr><td>${p.name}</td><td>${p.stock}</td><td class="${p.stock<=5?'low':''}">${p.stock<=5?'ใกล้หมด':'ปกติ'}</td></tr>`).join('')+'</table>';
+document.getElementById('historyList').innerHTML=history.length?'<table><tr><th>วันที่</th><th>ประเภท</th><th>รายละเอียด</th><th>จำนวนเงิน</th><th>ผู้ทำรายการ</th></tr>'+history.slice().reverse().map(h=>`<tr><td>${h.date}</td><td>${h.type}</td><td>${h.detail}</td><td>${h.total} บาท</td><td>${h.staff}</td></tr>`).join('')+'</table>':'<p class="muted">ยังไม่มีประวัติ</p>';
+const now=new Date(),today=now.toLocaleDateString('th-TH'),month=now.getMonth(),year=now.getFullYear();
+const sales=history.filter(h=>h.type==='ขาย'&&new Date(h.time).getMonth()===month&&new Date(h.time).getFullYear()===year);
+document.getElementById('todayTotal').textContent=history.filter(h=>h.type==='ขาย'&&new Date(h.time).toLocaleDateString('th-TH')===today).reduce((s,h)=>s+h.total,0)+' บาท';
+document.getElementById('monthTotal').textContent=sales.reduce((s,h)=>s+h.total,0)+' บาท';
+document.getElementById('saleCount').textContent=history.filter(h=>h.type==='ขาย').length;
 }
-function change(id,n){
-let p=products.find(x=>x.id===id);
-let next=(cart[id]||0)+n;
-if(next<0||next>p.stock)return;
-cart[id]=next;
-render();
+function changeQty(id,delta){
+const p=products.find(x=>x.id===id),next=(cart[id]||0)+delta;
+if(next<0)return;
+if(next>p.stock){alert('สินค้าในสต๊อกไม่เพียงพอ กรุณาเติมสินค้าก่อน');return}
+cart[id]=next;render();
 }
-function restock(id,n){
-let p=products.find(x=>x.id===id);
-p.stock=Math.max(0,p.stock+n);
-persist();render();
-}
-function save(){
-let room=document.getElementById("room").value.trim();
-let staff=document.getElementById("staff").value.trim();
-let items=products.filter(p=>cart[p.id]>0);
-if(!room||!staff||!items.length){
-alert("กรุณากรอกห้อง ชื่อพนักงาน และเลือกสินค้า");return;
-}
-let total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
-records.unshift({
-room,staff,total,
-date:new Date().toLocaleString("th-TH"),
-items:items.map(p=>p.name+" × "+cart[p.id])
-});
+function checkout(){
+const items=products.filter(p=>cart[p.id]>0);
+if(!items.length)return alert('กรุณาเลือกสินค้าก่อน');
+const room=document.getElementById('room').value.trim();
+const staff=document.getElementById('staff').value.trim();
+if(!room||!staff)return alert('กรุณากรอกเลขห้องและชื่อพนักงาน');
+for(const p of items)if(cart[p.id]>p.stock)return alert('สต๊อก '+p.name+' ไม่เพียงพอ');
+const total=items.reduce((s,p)=>s+p.price*cart[p.id],0);
 items.forEach(p=>p.stock-=cart[p.id]);
-cart={};
-persist();render();
-alert("บันทึกรายการเรียบร้อย ♡");
+history.push({type:'ขาย',date:new Date().toLocaleString('th-TH'),time:new Date().toISOString(),detail:'ห้อง '+room+' · '+items.map(p=>p.name+' × '+cart[p.id]).join(', '),total,staff});
+cart={};save();render();alert('บันทึกการขายเรียบร้อย '+total+' บาท');
+}
+function addStock(){
+const id=Number(document.getElementById('stockProduct').value);
+const amount=Number(document.getElementById('stockAmount').value);
+const staff=document.getElementById('stockStaff').value.trim();
+if(!Number.isInteger(amount)||amount<=0)return alert('กรุณากรอกจำนวนที่เติมให้ถูกต้อง');
+if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+const p=products.find(x=>x.id===id);
+p.stock+=amount;
+history.push({type:'เติมสต๊อก',date:new Date().toLocaleString('th-TH'),time:new Date().toISOString(),detail:p.name+' เพิ่ม '+amount+' ชิ้น',total:0,staff});
+document.getElementById('stockAmount').value='';
+save();render();alert('เติมสต๊อกเรียบร้อย');
 }
 render();
 </script>
 </body>
 </html>
+
