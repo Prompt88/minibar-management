@@ -214,7 +214,74 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
 </div>
 
 <script>
- history = result.history || [];
+
+const API_URL = "https://script.google.com/macros/s/AKfycbzrtmRjeBwIKvblvZcrD9TZUgiYs_YwIVhExE6gwH1LnCSR-R1pzn5sXXnWqhJ6Dd0U/exec";
+
+const initialProducts = [
+  {id:1,name:'ถั่วสีเขียว',emoji:'🟢',price:50,stock:0},
+  {id:2,name:'ถั่วสีแดง',emoji:'🔴',price:50,stock:0},
+  {id:3,name:'ถั่วสีม่วง',emoji:'🟣',price:50,stock:0},
+  {id:4,name:'เลย์',emoji:'🍟',price:50,stock:0},
+  {id:5,name:'โค้กธรรมดา',emoji:'🥤',price:50,stock:0},
+  {id:6,name:'โค้กซีโร่',emoji:'🖤',price:50,stock:0},
+  {id:7,name:'มาม่าต้มยำกุ้ง',emoji:'🍜',price:50,stock:0},
+  {id:8,name:'มาม่าหมูสับ',emoji:'🍲',price:50,stock:0}
+];
+
+let products = initialProducts.map(p=>({...p}));
+let history = [];
+let cart = {};
+let currentReceipt = null;
+let dataReady = false;
+
+function api(action, params={}) {
+  return new Promise((resolve,reject)=>{
+    const callbackName = 'minibarCallback_' + Date.now() + '_' + Math.floor(Math.random()*100000);
+    const script = document.createElement('script');
+    const query = new URLSearchParams({
+      action,
+      ...params,
+      callback: callbackName
+    });
+
+    const timeout = setTimeout(()=>{
+      cleanup();
+      reject(new Error('เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณาลองใหม่'));
+    },20000);
+
+    function cleanup(){
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = result=>{
+      cleanup();
+      if(result && result.success) resolve(result);
+      else reject(new Error(result?.message || 'เกิดข้อผิดพลาด'));
+    };
+
+    script.onerror = ()=>{
+      cleanup();
+      reject(new Error('ไม่สามารถเชื่อมต่อ Google Sheets ได้'));
+    };
+
+    script.src = API_URL + '?' + query.toString();
+    document.body.appendChild(script);
+  });
+}
+
+function safe(v){
+  return String(v??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+async function loadData(showError=true){
+  try{
+    const result = await api('init');
+    products = result.products || [];
+    history = result.history || [];
     dataReady = true;
     render();
     return true;
@@ -231,27 +298,27 @@ function showTab(id,btn){
   btn.classList.add('active');
   render();
 }
- function renderProducts(){
+
+function renderProducts(){
   document.getElementById('products').innerHTML=products.map(p=>`
     <div class="product">
-      ${safe(p.emoji)}
-      ${safe(p.name)}
-      ${p.price} บาท / ชิ้น
-      คงเหลือ ${p.stock} ชิ้น
-      <button onclick="changeQty(${p.id},-1)">−</button>
-      ${cart[p.id]||0}
-      <button onclick="changeQty(${p.id},1)">+</button>
-    </div>
-  `).join('');
+      <div class="emoji">${safe(p.emoji)}</div>
+      <h3>${safe(p.name)}</h3>
+      <p>${p.price} บาท / ชิ้น</p>
+      <p>คงเหลือ ${p.stock} ชิ้น</p>
+      <div class="qty">
+        <button onclick="changeQty(${p.id},-1)">−</button>
+        <b>${cart[p.id]||0}</b>
+        <button onclick="changeQty(${p.id},1)">+</button>
+      </div>
+    </div>`).join('');
 }
 
 function renderCart(){
   const items=products.filter(p=>(cart[p.id]||0)>0);
   document.getElementById('cart').innerHTML=items.length?
-    items.map(p=>`
-      ${safe(p.name)} × ${cart[p.id]} = ${p.price*cart[p.id]} บาท
-    `).join(''):
-    '🧺 ยังไม่ได้เลือกสินค้า';
+    items.map(p=>`<p>${safe(p.name)} × ${cart[p.id]} = ${p.price*cart[p.id]} บาท</p>`).join(''):
+    '<div class="empty">🧺 ยังไม่ได้เลือกสินค้า</div>';
 
   document.getElementById('total').textContent=
     products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0)+' บาท';
@@ -262,14 +329,14 @@ function renderStock(){
     `<option value="${p.id}">${safe(p.name)}</option>`).join('');
 
   document.getElementById('stockList').innerHTML=
-    '<div>สินค้า　คงเหลือ　สถานะ</div>'+
-    products.map(p=>`
-      <div>
-        ${safe(p.emoji)} ${safe(p.name)}
-        ${p.stock}
-        ${p.stock<=5?'ใกล้หมด':'ปกติ'}
-      </div>
-    `).join('');
+    '<div class="scroll"><table><tr><th>สินค้า</th><th>คงเหลือ</th><th>สถานะ</th></tr>'+
+    products.map(p=>`<tr>
+      <td>${safe(p.emoji)} ${safe(p.name)}</td>
+      <td>${p.stock}</td>
+      <td>${p.stock<=5?
+        '<span class="pill unpaid">ใกล้หมด</span>':
+        '<span class="pill paid">ปกติ</span>'}</td>
+    </tr>`).join('')+'</table></div>';
 }
 
 function renderHistory(){
@@ -284,20 +351,20 @@ function renderHistory(){
   );
 
   document.getElementById('historyList').innerHTML=rows.length?
-    '<div>วันและเวลา　ประเภท　ห้อง　รายละเอียด　ยอด　วิธีจ่าย　สถานะ　ใบเสร็จ</div>'+
-    rows.map(h=>`
-      <div>
-        ${safe(h.date)}
-        ${safe(h.type)}
-        ${h.room?safe(h.room):'-'}
-        ${safe(h.detail)}
-        ${h.total||0} บาท
-        ${safe(h.payment||'-')}
-        ${h.type==='ขาย'?safe(h.payStatus||'ยังไม่ระบุ'):'-'}
-        ${h.type==='ขาย'?`<button onclick="openReceipt(${h.index})">ดูใบเสร็จ</button>`:'-'}
-      </div>
-    `).join(''):
-    'ยังไม่พบประวัติ 💗';
+    '<div class="scroll"><table><tr><th>วันและเวลา</th><th>ประเภท</th><th>ห้อง</th><th>รายละเอียด</th><th>ยอด</th><th>วิธีจ่าย</th><th>สถานะ</th><th>ใบเสร็จ</th></tr>'+
+    rows.map(h=>`<tr>
+      <td>${safe(h.date)}</td>
+      <td>${safe(h.type)}</td>
+      <td>${h.room?safe(h.room):'-'}</td>
+      <td>${safe(h.detail)}</td>
+      <td>${h.total||0} บาท</td>
+      <td>${safe(h.payment||'-')}</td>
+      <td>${h.type==='ขาย'?
+        `<span class="pill ${h.payStatus==='ชำระแล้ว'?'paid':'unpaid'}">${safe(h.payStatus||'ยังไม่ระบุ')}</span>`:'-'}</td>
+      <td>${h.type==='ขาย'?
+        `<button class="smallbtn" onclick="openReceipt(${h.index})">ดูใบเสร็จ</button>`:'-'}</td>
+    </tr>`).join('')+'</table></div>':
+    '<div class="empty">ยังไม่พบประวัติ 💗</div>';
 }
 
 function renderEdit(){
@@ -307,48 +374,97 @@ function renderEdit(){
   ).reverse();
 
   document.getElementById('editList').innerHTML=rows.length?
-    '<div>วันเวลา　ห้อง　ยอด　วิธีจ่าย　สถานะ</div>'+
-    rows.map(h=>`
-      <div>
-        ${safe(h.date)}
-        ${safe(h.room)}
-        ${h.total} บาท
-        ${safe(h.payment||'-')}
-        <button onclick="changeStatus(${h.index},'ยังไม่ชำระ')">ยังไม่ชำระ</button>
-        <button onclick="changeStatus(${h.index},'ชำระแล้ว')">ชำระแล้ว</button>
-      </div>
-    `).join(''):
-    'ไม่พบรายการขาย 💗';
+    '<div class="scroll"><table><tr><th>วันเวลา</th><th>ห้อง</th><th>ยอด</th><th>วิธีจ่าย</th><th>สถานะ</th></tr>'+
+    rows.map(h=>`<tr>
+      <td>${safe(h.date)}</td>
+      <td>${safe(h.room)}</td>
+      <td>${h.total} บาท</td>
+      <td>${safe(h.payment||'-')}</td>
+      <td><select onchange="changeStatus('${safe(h.id)}',this.value)">
+        <option value="ยังไม่ชำระ" ${h.payStatus!=='ชำระแล้ว'?'selected':''}>ยังไม่ชำระ</option>
+        <option value="ชำระแล้ว" ${h.payStatus==='ชำระแล้ว'?'selected':''}>ชำระแล้ว</option>
+      </select></td>
+    </tr>`).join('')+'</table></div>':
+    '<div class="empty">ไม่พบรายการขาย 💗</div>';
 }
- function renderReport(){
+
+function renderReport(){
+  const now=new Date();
   const sales=history.filter(h=>h.type==='ขาย');
-  const paid=sales.filter(h=>h.payStatus==='ชำระแล้ว');
-  const unpaid=sales.filter(h=>h.payStatus==='ยังไม่ชำระ');
 
-  const totalPaid=paid.reduce((s,h)=>s+Number(h.total||0),0);
-  const totalUnpaid=unpaid.reduce((s,h)=>s+Number(h.total||0),0);
+  const inMonth=h=>{
+    const d=new Date(h.time);
+    return !isNaN(d)&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  };
+  const inDay=h=>{
+    const d=new Date(h.time);
+    return !isNaN(d)&&d.toDateString()===now.toDateString();
+  };
 
-  const methods=['Airbnb','เงินสด','โอนเงิน','บัตรเครดิต'];
+  document.getElementById('todayTotal').textContent=
+    sales.filter(inDay).reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+  document.getElementById('monthTotal').textContent=
+    sales.filter(inMonth).reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+  document.getElementById('saleCount').textContent=sales.length;
+  document.getElementById('paidTotal').textContent=
+    sales.filter(h=>h.payStatus==='ชำระแล้ว').reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+  document.getElementById('unpaidTotal').textContent=
+    sales.filter(h=>h.payStatus==='ยังไม่ชำระ').reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
 
-  const methodHTML=methods.map(method=>{
-    const amount=paid.filter(h=>h.payment===method)
-      .reduce((s,h)=>s+Number(h.total||0),0);
-    return `<p>${safe(method)}: <b>${amount} บาท</b></p>`;
-  }).join('');
+  let paymentBox=document.getElementById('paymentBreakdown');
+  if(!paymentBox){
+    const unpaidEl=document.getElementById('unpaidTotal');
+    if(unpaidEl && unpaidEl.parentElement){
+      unpaidEl.parentElement.insertAdjacentHTML('afterend',
+        `<div id="paymentBreakdown" style="margin-top:18px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#fff7fb,#f5f0ff);border:1px solid #f0e2f2;">
+          <h3 style="margin:0 0 12px;color:#76518e;">💳 ยอดแยกตามช่องทางชำระ</h3>
+          <div id="paymentBreakdownCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;"></div>
+          <div id="paymentBreakdownTotal" style="margin-top:12px;padding-top:12px;border-top:1px dashed #d9c9df;font-weight:700;"></div>
+          <p style="margin:8px 0 0;font-size:12px;color:#887b91;">คำนวณยอดรับจริงจากรายการที่เลือกสถานะ “ชำระแล้ว” และแสดงยอดค้างแยกต่างหาก</p>
+        </div>`);
+      paymentBox=document.getElementById('paymentBreakdown');
+    }
+  }
 
-  document.getElementById('paidTotal').textContent=totalPaid+' บาท';
-  document.getElementById('unpaidTotal').textContent=totalUnpaid+' บาท';
-  document.getElementById('paymentBreakdown').innerHTML=methodHTML;
+  if(paymentBox){
+    const methods=['Airbnb','เงินสด','โอนเงิน','บัตรเครดิต'];
+    const cards=methods.map(method=>{
+      const methodSales=sales.filter(h=>(h.payment||'')===method);
+      const paid=methodSales.filter(h=>h.payStatus==='ชำระแล้ว')
+        .reduce((sum,h)=>sum+(Number(h.total)||0),0);
+      const unpaid=methodSales.filter(h=>h.payStatus==='ยังไม่ชำระ')
+        .reduce((sum,h)=>sum+(Number(h.total)||0),0);
+      return {method,paid,unpaid};
+    });
+    const fmt=n=>Number(n||0).toLocaleString('th-TH');
+    document.getElementById('paymentBreakdownCards').innerHTML=cards.map(c=>`
+      <div style="background:#ffffff;padding:12px;border-radius:14px;border:1px solid #eee3f1;">
+        <div style="font-size:13px;color:#7d6b86;">${safe(c.method)}</div>
+        <div style="font-size:21px;font-weight:800;color:#604477;margin:5px 0;">${fmt(c.paid)} ฿</div>
+        <div style="font-size:12px;color:#6f9b7a;">รับแล้ว</div>
+        <div style="font-size:12px;color:#a47b54;margin-top:5px;">ค้าง ${fmt(c.unpaid)} ฿</div>
+      </div>`).join('');
 
-  const best={};
+    const received=cards.reduce((sum,c)=>sum+c.paid,0);
+    const pending=cards.reduce((sum,c)=>sum+c.unpaid,0);
+    document.getElementById('paymentBreakdownTotal').innerHTML=
+      `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <span>💚 ยอดรับชำระรวม</span><strong>${fmt(received)} บาท</strong>
+       </div>
+       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;color:#a47b54;">
+        <span>⏳ ยอดค้างชำระรวม</span><strong>${fmt(pending)} บาท</strong>
+       </div>`;
+  }
+
+  const counts={};
   sales.forEach(h=>(h.items||[]).forEach(i=>{
-    best[i.name]=(best[i.name]||0)+Number(i.qty||0);
+    counts[i.name]=(counts[i.name]||0)+Number(i.qty||0);
   }));
 
-  document.getElementById('bestSellers').innerHTML=
-    Object.entries(best).sort((a,b)=>b[1]-a[1]).map(([name,qty])=>
-      `<p>${safe(name)} — ${qty} ชิ้น</p>`
-    ).join('')||'ยังไม่มีข้อมูลการขาย';
+  const best=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('bestSellers').innerHTML=best.length?
+    best.map(([n,q])=>`<p>🍬 ${safe(n)} — ${q} ชิ้น</p>`).join(''):
+    '<p class="muted">ยังไม่มีข้อมูลการขาย</p>';
 }
 
 function render(){
@@ -379,20 +495,26 @@ function clearCart(){
 
 async function checkout(){
   if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+
   const items=products.filter(p=>(cart[p.id]||0)>0);
   if(!items.length)return alert('กรุณาเลือกสินค้าก่อน');
+
   const room=document.getElementById('room').value.trim();
   const staff=document.getElementById('staff').value.trim();
   const payment=document.querySelector('input[name="payment"]:checked').value;
   const payStatus=document.querySelector('input[name="payStatus"]:checked').value;
+
   if(!room)return alert('กรุณากรอกเลขห้อง');
   if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+
   const saleItems=items.map(p=>({id:p.id,qty:cart[p.id]}));
+
   try{
     const result=await api('checkout',{
       items:JSON.stringify(saleItems),
       room,staff,payment,payStatus
     });
+
     await loadData(false);
     const sale=history.find(h=>h.receiptNo===result.receiptNo);
     cart={};
@@ -413,12 +535,15 @@ async function checkout(){
 
 async function addStock(){
   if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+
   const id=Number(document.getElementById('stockProduct').value);
   const amount=Number(document.getElementById('stockAmount').value);
   const staff=document.getElementById('stockStaff').value.trim();
+
   if(!Number.isInteger(amount)||amount<=0)
     return alert('กรุณากรอกจำนวนเต็มมากกว่า 0');
   if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+
   try{
     await api('addStock',{id,qty:amount,staff});
     document.getElementById('stockAmount').value='';
@@ -432,6 +557,7 @@ async function addStock(){
 
 async function changeStatus(id,value){
   if(!['ชำระแล้ว','ยังไม่ชำระ'].includes(value))return;
+
   try{
     await api('changeStatus',{id,status:value});
     await loadData(false);
@@ -443,39 +569,63 @@ async function changeStatus(id,value){
 
 async function clearHistory(){
   if(!confirm('ยืนยันลบประวัติการขายและเติมสต๊อกทั้งหมดใช่ไหม?'))return;
+
   try{
     await api('clearHistory');
     await loadData(false);
     alert('ล้างประวัติเรียบร้อย 💗');
   }catch(error){
     alert('ล้างประวัติไม่สำเร็จ: '+error.message);
-    await loadData(false);
-   }
+  }
 }
+
+async function resetAll(){
+  if(!confirm('ยืนยันรีเซ็ตระบบทั้งหมด? ประวัติจะถูกลบและสต๊อกจะกลับเป็น 0'))return;
+  if(!confirm('ยืนยันอีกครั้ง ข้อมูลที่ลบจะกู้คืนไม่ได้'))return;
+
+  try{
+    await api('resetAll');
+    cart={};
+    await loadData(false);
+    alert('รีเซ็ตระบบเรียบร้อย 🌷');
+  }catch(error){
+    alert('รีเซ็ตระบบไม่สำเร็จ: '+error.message);
+  }
+}
+
 function displayReceipt(sale){
   currentReceipt=sale;
   const items=sale.items||[];
 
   document.getElementById('receiptContent').innerHTML=`
-    <div style="text-align:center">
-      <h2>🧸 PROMPT 88</h2>
-      <h3>MINIBAR RECEIPT</h3>
-      <p>♡ Thank you ♡</p>
+  <div class="receipt" id="receiptPaper">
+    <div class="receipt-head">
+      <div class="logo">🧸🍓🥤</div>
+      <h2>PROMPT 88</h2>
+      <b>MINIBAR RECEIPT</b>
+      <p style="font-size:12px;color:#9875bd">♡ Thank you ♡</p>
     </div>
-    <p>เลขที่ใบเสร็จ: ${safe(sale.receiptNo||'-')}</p>
-    <p>ห้องพัก: ${safe(sale.room)}</p>
-    <p>วันที่: ${safe(sale.date)}</p>
-    <hr>
-    ${items.map(i=>`
-      <p>${safe(i.emoji||'🍬')} ${safe(i.name)}
-      × ${i.qty} = ${i.qty*i.price} บาท</p>
-    `).join('')}
-    <hr>
-    <h3>ยอดรวม ${sale.total} บาท</h3>
-    <p>วิธีชำระเงิน: ${safe(sale.payment||'-')}</p>
-    <p>สถานะ: ${safe(sale.payStatus||'-')}</p>
-    <p>พนักงาน: ${safe(sale.staff||'-')}</p>
-  `;
+    <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+    <div class="receipt-line"><span>เลขที่ใบเสร็จ</span><b>${safe(sale.receiptNo||'ใบเสร็จเดิม')}</b></div>
+    <div class="receipt-line"><span>ห้องพัก</span><b>${safe(sale.room)}</b></div>
+    <div class="receipt-line"><span>วันที่</span><b>${safe(sale.date)}</b></div>
+    <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+    <b>รายการสินค้า</b>
+    <table style="margin-top:8px">
+      <tr><th>รายการ</th><th>จำนวน</th><th style="text-align:right">ราคา</th></tr>
+      ${items.map(i=>`<tr>
+        <td>${safe(i.emoji||'🍬')} ${safe(i.name)}</td>
+        <td>${i.qty}</td>
+        <td style="text-align:right">${i.qty*i.price} ฿</td>
+      </tr>`).join('')}
+    </table>
+    <hr style="border:0;border-top:1px dashed #d9c9df;margin:15px 0">
+    <div class="receipt-line"><b>ยอดรวมทั้งหมด</b><span class="grand">${sale.total} ฿</span></div>
+    <div class="receipt-line"><span>วิธีชำระเงิน</span><b>${safe(sale.payment||'-')}</b></div>
+    <div class="receipt-line"><span>สถานะการชำระ</span><b>${safe(sale.payStatus||'ยังไม่ระบุ')}</b></div>
+    <div class="receipt-line"><span>พนักงาน</span><b>${safe(sale.staff)}</b></div>
+    <div class="receipt-foot">Thank you ♡<br><small>Prompt 88 Minibar Management</small></div>
+  </div>`;
 }
 
 function openReceipt(index){
@@ -488,29 +638,96 @@ function openReceipt(index){
 function closeReceipt(){
   document.getElementById('receiptModal').classList.remove('show');
 }
-async function downloadReceipt(){
-  const receipt=document.getElementById('receiptContent');
 
-  if(!receipt.innerHTML){
-    alert('ไม่พบข้อมูลใบเสร็จ');
-    return;
-  }
+function xmlSafe(v){
+  return String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
 
-  const canvas=await html2canvas(receipt);
-  const link=document.createElement('a');
-  link.download='Prompt88-Receipt.png';
-  link.href=canvas.toDataURL('image/png');
-  link.click();
-} 
- async function startApp(){
+function downloadReceipt(){
+  if(!currentReceipt)return;
+
+  const s=currentReceipt,items=s.items||[];
+  const width=700,rowH=48;
+  const height=470+items.length*rowH;
+
+  let rows=items.map((i,n)=>`
+    <text x="55" y="${310+n*rowH}" font-size="22">${xmlSafe(i.emoji||'🍬')} ${xmlSafe(i.name)}</text>
+    <text x="480" y="${310+n*rowH}" text-anchor="middle" font-size="22">${i.qty}</text>
+    <text x="640" y="${310+n*rowH}" text-anchor="end" font-size="22">${i.qty*i.price} ฿</text>
+    <line x1="45" y1="${325+n*rowH}" x2="655" y2="${325+n*rowH}" stroke="#eaddea" stroke-dasharray="5 5"/>`).join('');
+
+  const bottom=310+items.length*rowH+15;
+
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+    <rect width="100%" height="100%" rx="25" fill="#fffafd"/>
+    <rect x="18" y="18" width="664" height="${height-36}" rx="22" fill="none" stroke="#ead8eb" stroke-width="2"/>
+    <text x="350" y="85" text-anchor="middle" font-size="52">🧸🍓🥤</text>
+    <text x="350" y="130" text-anchor="middle" font-size="32" font-weight="bold" fill="#9875bd">PROMPT 88</text>
+    <text x="350" y="165" text-anchor="middle" font-size="22" fill="#76647e">MINIBAR RECEIPT ♡</text>
+    <line x1="45" y1="195" x2="655" y2="195" stroke="#d9c9df" stroke-dasharray="7 6"/>
+    <g fill="#574b65" font-size="20">
+      <text x="55" y="230">Receipt: ${xmlSafe(s.receiptNo||'-')}</text>
+      <text x="55" y="265">Room: ${xmlSafe(s.room)}</text>
+      <text x="400" y="265">Date: ${xmlSafe(s.date)}</text>
+    </g>
+    <text x="55" y="295" font-size="20" font-weight="bold" fill="#9875bd">ITEM</text>
+    <text x="480" y="295" text-anchor="middle" font-size="20" font-weight="bold" fill="#9875bd">QTY</text>
+    <text x="640" y="295" text-anchor="end" font-size="20" font-weight="bold" fill="#9875bd">PRICE</text>
+    ${rows}
+    <line x1="45" y1="${bottom}" x2="655" y2="${bottom}" stroke="#d9c9df" stroke-dasharray="7 6"/>
+    <text x="55" y="${bottom+48}" font-size="25" font-weight="bold" fill="#574b65">TOTAL</text>
+    <text x="640" y="${bottom+50}" text-anchor="end" font-size="34" font-weight="bold" fill="#9875bd">${s.total} THB</text>
+    <g font-size="20" fill="#574b65">
+      <text x="55" y="${bottom+95}">Payment: ${xmlSafe(s.payment||'-')}</text>
+      <text x="55" y="${bottom+130}">Status: ${xmlSafe(s.payStatus||'-')}</text>
+      <text x="55" y="${bottom+165}">Staff: ${xmlSafe(s.staff||'-')}</text>
+    </g>
+    <text x="350" y="${bottom+220}" text-anchor="middle" font-size="25" font-weight="bold" fill="#9875bd">Thank you ♡</text>
+    <text x="350" y="${bottom+250}" text-anchor="middle" font-size="17" fill="#99899f">Prompt 88 Minibar Management</text>
+  </svg>`;
+
+  const blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const img=new Image();
+
+  img.onload=()=>{
+    const canvas=document.createElement('canvas');
+    canvas.width=width*2;
+    canvas.height=height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.drawImage(img,0,0,width,height);
+    URL.revokeObjectURL(url);
+
+    canvas.toBlob(png=>{
+      if(!png){
+        alert('ไม่สามารถสร้างรูปภาพได้ กรุณาลองอีกครั้ง');
+        return;
+      }
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(png);
+      link.download=(s.receiptNo||'minibar-receipt')+'.png';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    },'image/png');
+  };
+
+  img.onerror=()=>{
+    URL.revokeObjectURL(url);
+    alert('สร้างรูปภาพไม่สำเร็จ กรุณาลองอีกครั้ง');
+  };
+  img.src=url;
+}
+
+async function startApp(){
   document.getElementById('products').innerHTML=
-    'กำลังเชื่อมต่อฐานข้อมูล... กรุณารอสักครู่ 💗';
+    '<div class="empty">กำลังเชื่อมต่อฐานข้อมูล... กรุณารอสักครู่ 💗</div>';
 
   const ok=await loadData(false);
-
   if(!ok){
     document.getElementById('products').innerHTML=
-      'เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+      '<div class="empty">เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ</div>';
     alert('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการ Deploy และสิทธิ์การเข้าถึง');
   }
 }
