@@ -9,7 +9,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prompt 88 Minibar</title>
-<style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script> <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff9fd;color:#574b65;font-family:Arial,sans-serif}
 header{text-align:center;padding:24px 12px;background:linear-gradient(120deg,#ffd9e9,#e8dcff,#d5f0ff,#d9f4dc)}
@@ -213,4 +213,309 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
 </div>
 
 <script>
+ history = result.history || [];
+    dataReady = true;
+    render();
+    return true;
+  }catch(error){
+    if(showError) alert('โหลดข้อมูลไม่สำเร็จ: ' + error.message);
+    return false;
+  }
+}
+
+function showTab(id,btn){
+  document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+ function renderProducts(){
+  document.getElementById('products').innerHTML=products.map(p=>`
+    <div class="product">
+      ${safe(p.emoji)}
+      ${safe(p.name)}
+      ${p.price} บาท / ชิ้น
+      คงเหลือ ${p.stock} ชิ้น
+      <button onclick="changeQty(${p.id},-1)">−</button>
+      ${cart[p.id]||0}
+      <button onclick="changeQty(${p.id},1)">+</button>
+    </div>
+  `).join('');
+}
+
+function renderCart(){
+  const items=products.filter(p=>(cart[p.id]||0)>0);
+  document.getElementById('cart').innerHTML=items.length?
+    items.map(p=>`
+      ${safe(p.name)} × ${cart[p.id]} = ${p.price*cart[p.id]} บาท
+    `).join(''):
+    '🧺 ยังไม่ได้เลือกสินค้า';
+
+  document.getElementById('total').textContent=
+    products.reduce((s,p)=>s+p.price*(cart[p.id]||0),0)+' บาท';
+}
+
+function renderStock(){
+  document.getElementById('stockProduct').innerHTML=products.map(p=>
+    `<option value="${p.id}">${safe(p.name)}</option>`).join('');
+
+  document.getElementById('stockList').innerHTML=
+    '<div>สินค้า　คงเหลือ　สถานะ</div>'+
+    products.map(p=>`
+      <div>
+        ${safe(p.emoji)} ${safe(p.name)}
+        ${p.stock}
+        ${p.stock<=5?'ใกล้หมด':'ปกติ'}
+      </div>
+    `).join('');
+}
+
+function renderHistory(){
+  const query=document.getElementById('roomSearch').value.trim().toLowerCase();
+  const type=document.getElementById('typeSearch').value;
+  const status=document.getElementById('statusSearch').value;
+
+  const rows=history.map((h,i)=>({...h,index:i})).reverse().filter(h=>
+    (!query||String(h.room||'').toLowerCase().includes(query))&&
+    (type==='ทั้งหมด'||h.type===type)&&
+    (status==='ทั้งหมด'||h.type!=='ขาย'||h.payStatus===status)
+  );
+
+  document.getElementById('historyList').innerHTML=rows.length?
+    '<div>วันและเวลา　ประเภท　ห้อง　รายละเอียด　ยอด　วิธีจ่าย　สถานะ　ใบเสร็จ</div>'+
+    rows.map(h=>`
+      <div>
+        ${safe(h.date)}
+        ${safe(h.type)}
+        ${h.room?safe(h.room):'-'}
+        ${safe(h.detail)}
+        ${h.total||0} บาท
+        ${safe(h.payment||'-')}
+        ${h.type==='ขาย'?safe(h.payStatus||'ยังไม่ระบุ'):'-'}
+        ${h.type==='ขาย'?`<button onclick="openReceipt(${h.index})">ดูใบเสร็จ</button>`:'-'}
+      </div>
+    `).join(''):
+    'ยังไม่พบประวัติ 💗';
+}
+
+function renderEdit(){
+  const query=document.getElementById('editSearch').value.trim().toLowerCase();
+  const rows=history.map((h,i)=>({...h,index:i})).filter(h=>
+    h.type==='ขาย'&&(!query||String(h.room||'').toLowerCase().includes(query))
+  ).reverse();
+
+  document.getElementById('editList').innerHTML=rows.length?
+    '<div>วันเวลา　ห้อง　ยอด　วิธีจ่าย　สถานะ</div>'+
+    rows.map(h=>`
+      <div>
+        ${safe(h.date)}
+        ${safe(h.room)}
+        ${h.total} บาท
+        ${safe(h.payment||'-')}
+        <button onclick="changeStatus(${h.index},'ยังไม่ชำระ')">ยังไม่ชำระ</button>
+        <button onclick="changeStatus(${h.index},'ชำระแล้ว')">ชำระแล้ว</button>
+      </div>
+    `).join(''):
+    'ไม่พบรายการขาย 💗';
+}
+ function renderReport(){
+  const sales=history.filter(h=>h.type==='ขาย');
+  const paid=sales.filter(h=>h.payStatus==='ชำระแล้ว');
+  const unpaid=sales.filter(h=>h.payStatus==='ยังไม่ชำระ');
+
+  const totalPaid=paid.reduce((s,h)=>s+Number(h.total||0),0);
+  const totalUnpaid=unpaid.reduce((s,h)=>s+Number(h.total||0),0);
+
+  const methods=['Airbnb','เงินสด','โอนเงิน','บัตรเครดิต'];
+
+  const methodHTML=methods.map(method=>{
+    const amount=paid.filter(h=>h.payment===method)
+      .reduce((s,h)=>s+Number(h.total||0),0);
+    return `<p>${safe(method)}: <b>${amount} บาท</b></p>`;
+  }).join('');
+
+  document.getElementById('paidTotal').textContent=totalPaid+' บาท';
+  document.getElementById('unpaidTotal').textContent=totalUnpaid+' บาท';
+  document.getElementById('paymentBreakdown').innerHTML=methodHTML;
+
+  const best={};
+  sales.forEach(h=>(h.items||[]).forEach(i=>{
+    best[i.name]=(best[i.name]||0)+Number(i.qty||0);
+  }));
+
+  document.getElementById('bestSellers').innerHTML=
+    Object.entries(best).sort((a,b)=>b[1]-a[1]).map(([name,qty])=>
+      `<p>${safe(name)} — ${qty} ชิ้น</p>`
+    ).join('')||'ยังไม่มีข้อมูลการขาย';
+}
+
+function render(){
+  renderProducts();
+  renderCart();
+  renderStock();
+  renderHistory();
+  renderEdit();
+  renderReport();
+}
+
+function changeQty(id,delta){
+  if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+  const p=products.find(x=>x.id===id);
+  if(!p)return;
+  const next=(cart[id]||0)+delta;
+  if(next<0)return;
+  if(next>p.stock)return alert('สต๊อกไม่เพียงพอ กรุณาเติมสินค้าก่อน');
+  cart[id]=next;
+  renderProducts();
+  renderCart();
+}
+
+function clearCart(){
+  cart={};
+  render();
+}
+
+async function checkout(){
+  if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+  const items=products.filter(p=>(cart[p.id]||0)>0);
+  if(!items.length)return alert('กรุณาเลือกสินค้าก่อน');
+  const room=document.getElementById('room').value.trim();
+  const staff=document.getElementById('staff').value.trim();
+  const payment=document.querySelector('input[name="payment"]:checked').value;
+  const payStatus=document.querySelector('input[name="payStatus"]:checked').value;
+  if(!room)return alert('กรุณากรอกเลขห้อง');
+  if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+  const saleItems=items.map(p=>({id:p.id,qty:cart[p.id]}));
+  try{
+    const result=await api('checkout',{
+      items:JSON.stringify(saleItems),
+      room,staff,payment,payStatus
+    });
+    await loadData(false);
+    const sale=history.find(h=>h.receiptNo===result.receiptNo);
+    cart={};
+    render();
+    document.getElementById('room').value='';
+    if(sale){
+      currentReceipt=sale;
+      displayReceipt(sale);
+      document.getElementById('receiptModal').classList.add('show');
+    }else{
+      alert('บันทึกการขายแล้ว แต่ไม่สามารถเปิดใบเสร็จได้ กรุณาตรวจสอบประวัติ');
+    }
+  }catch(error){
+    alert('บันทึกการขายไม่สำเร็จ: '+error.message);
+    await loadData(false);
+  }
+}
+
+async function addStock(){
+  if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+  const id=Number(document.getElementById('stockProduct').value);
+  const amount=Number(document.getElementById('stockAmount').value);
+  const staff=document.getElementById('stockStaff').value.trim();
+  if(!Number.isInteger(amount)||amount<=0)
+    return alert('กรุณากรอกจำนวนเต็มมากกว่า 0');
+  if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+  try{
+    await api('addStock',{id,qty:amount,staff});
+    document.getElementById('stockAmount').value='';
+    await loadData(false);
+    alert('เติมสต๊อกเรียบร้อย 🌷');
+  }catch(error){
+    alert('เติมสต๊อกไม่สำเร็จ: '+error.message);
+    await loadData(false);
+  }
+}
+
+async function changeStatus(id,value){
+  if(!['ชำระแล้ว','ยังไม่ชำระ'].includes(value))return;
+  try{
+    await api('changeStatus',{id,status:value});
+    await loadData(false);
+  }catch(error){
+    alert('เปลี่ยนสถานะไม่สำเร็จ: '+error.message);
+    await loadData(false);
+  }
+}
+
+async function clearHistory(){
+  if(!confirm('ยืนยันลบประวัติการขายและเติมสต๊อกทั้งหมดใช่ไหม?'))return;
+  try{
+    await api('clearHistory');
+    await loadData(false);
+    alert('ล้างประวัติเรียบร้อย 💗');
+  }catch(error){
+    alert('ล้างประวัติไม่สำเร็จ: '+error.message);
+    await loadData(false);
+   }
+}
+function displayReceipt(sale){
+  currentReceipt=sale;
+  const items=sale.items||[];
+
+  document.getElementById('receiptContent').innerHTML=`
+    <div style="text-align:center">
+      <h2>🧸 PROMPT 88</h2>
+      <h3>MINIBAR RECEIPT</h3>
+      <p>♡ Thank you ♡</p>
+    </div>
+    <p>เลขที่ใบเสร็จ: ${safe(sale.receiptNo||'-')}</p>
+    <p>ห้องพัก: ${safe(sale.room)}</p>
+    <p>วันที่: ${safe(sale.date)}</p>
+    <hr>
+    ${items.map(i=>`
+      <p>${safe(i.emoji||'🍬')} ${safe(i.name)}
+      × ${i.qty} = ${i.qty*i.price} บาท</p>
+    `).join('')}
+    <hr>
+    <h3>ยอดรวม ${sale.total} บาท</h3>
+    <p>วิธีชำระเงิน: ${safe(sale.payment||'-')}</p>
+    <p>สถานะ: ${safe(sale.payStatus||'-')}</p>
+    <p>พนักงาน: ${safe(sale.staff||'-')}</p>
+  `;
+}
+
+function openReceipt(index){
+  const sale=history[index];
+  if(!sale)return;
+  displayReceipt(sale);
+  document.getElementById('receiptModal').classList.add('show');
+}
+
+function closeReceipt(){
+  document.getElementById('receiptModal').classList.remove('show');
+}
+async function downloadReceipt(){
+  const receipt=document.getElementById('receiptContent');
+
+  if(!receipt.innerHTML){
+    alert('ไม่พบข้อมูลใบเสร็จ');
+    return;
+  }
+
+  const canvas=await html2canvas(receipt);
+  const link=document.createElement('a');
+  link.download='Prompt88-Receipt.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+} 
+ async function startApp(){
+  document.getElementById('products').innerHTML=
+    'กำลังเชื่อมต่อฐานข้อมูล... กรุณารอสักครู่ 💗';
+
+  const ok=await loadData(false);
+
+  if(!ok){
+    document.getElementById('products').innerHTML=
+      'เชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ';
+    alert('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบการ Deploy และสิทธิ์การเข้าถึง');
+  }
+}
+
+startApp();
+</script>
+</body>
+</html>
  
