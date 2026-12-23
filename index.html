@@ -1,15 +1,9 @@
-
-
-
-
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prompt 88 Minibar</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff9fd;color:#574b65;font-family:Arial,sans-serif}
@@ -104,21 +98,21 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
   <h2>🧺 สรุปรายการ</h2>
   <div id="cart"></div>
   <p>ยอดรวมทั้งหมด</p>
- <div class="total" id="total">0 บาท</div>
-<h2>💳 วิธีชำระเงิน</h2>
-<div class="choice">
-  <label><input type="radio" name="payment" value="Airbnb" checked> Airbnb</label>
-  <label><input type="radio" name="payment" value="เงินสด"> เงินสด</label>
-  <label><input type="radio" name="payment" value="โอนเงิน"> โอนเงิน</label>
-  <label><input type="radio" name="payment" value="บัตรเครดิต"> 💳 บัตรเครดิต</label>
-</div>
-<h2 style="margin-top:18px">🧾 สถานะการชำระเงิน</h2>
-<div class="choice">
-  <label><input type="radio" name="payStatus" value="ชำระแล้ว"> ✅ ชำระแล้ว</label>
-  <label><input type="radio" name="payStatus" value="ยังไม่ชำระ" checked> ⏳ ยังไม่ชำระ</label>
-</div>
-<button class="action full" onclick="checkout()">💗 บันทึกการขายและสร้างใบเสร็จ</button>
-<button class="secondary full" onclick="clearCart()">ล้างรายการที่เลือก</button>
+  <div class="total" id="total">0 บาท</div>
+  <h2>💳 วิธีชำระเงิน</h2>
+  <div class="choice">
+   <label><input type="radio" name="payment" value="Airbnb" checked> Airbnb</label>
+   <label><input type="radio" name="payment" value="เงินสด"> เงินสด</label>
+   <label><input type="radio" name="payment" value="โอนเงิน"> โอนเงิน</label>
+   <label><input type="radio" name="payment" value="บัตรเครดิต"> บัตรเครดิต</label>
+  </div>
+  <h2 style="margin-top:18px">🧾 สถานะการชำระเงิน</h2>
+  <div class="choice">
+   <label><input type="radio" name="payStatus" value="ชำระแล้ว"> ✅ ชำระแล้ว</label>
+   <label><input type="radio" name="payStatus" value="ยังไม่ชำระ" checked> ⏳ ยังไม่ชำระ</label>
+  </div>
+  <button class="action full" onclick="checkout()">💗 บันทึกการขายและสร้างใบเสร็จ</button>
+  <button class="secondary full" onclick="clearCart()">ล้างรายการที่เลือก</button>
  </div>
 </section>
 
@@ -131,7 +125,8 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
   <input id="stockAmount" type="number" min="1" step="1" placeholder="เช่น 20">
   <label>ชื่อพนักงาน</label>
   <input id="stockStaff" placeholder="ชื่อพนักงาน">
-  <button class="action full" onclick="addStock()">📦 บันทึกสินค้าเข้า</button>
+  <p id="stockMessage" class="muted" role="status" aria-live="polite">พร้อมรับรายการเติมสต๊อก</p>
+  <button type="button" id="addStockButton" class="action full" onclick="window.addStock()">📦 บันทึกสินค้าเข้า</button>
  </div>
  <div class="panel">
   <h2>🏠 สต๊อกคงเหลือ</h2>
@@ -200,7 +195,7 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
 </section>
 
 <div class="notice">
- 💡 ข้อมูลเวอร์ชันนี้เก็บในเบราว์เซอร์เครื่องนี้ ยังไม่ซิงก์กับเครื่องอื่น
+ 💡 ข้อมูลบันทึกผ่าน Google Sheets และใช้ร่วมกันได้ทุกเครื่องที่เปิดเว็บนี้
 </div>
 </main>
 <footer>Made with ♡ for Prompt 88</footer>
@@ -394,71 +389,23 @@ function renderReport(){
 
   const inMonth=h=>{
     const d=new Date(h.time);
-    return !isNaN(d)&&d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
   };
-  const inDay=h=>{
-    const d=new Date(h.time);
-    return !isNaN(d)&&d.toDateString()===now.toDateString();
-  };
+  const inDay=h=>new Date(h.time).toDateString()===now.toDateString();
 
   document.getElementById('todayTotal').textContent=
-    sales.filter(inDay).reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+    sales.filter(inDay).reduce((s,h)=>s+h.total,0)+' บาท';
   document.getElementById('monthTotal').textContent=
-    sales.filter(inMonth).reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+    sales.filter(inMonth).reduce((s,h)=>s+h.total,0)+' บาท';
   document.getElementById('saleCount').textContent=sales.length;
   document.getElementById('paidTotal').textContent=
-    sales.filter(h=>h.payStatus==='ชำระแล้ว').reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
+    sales.filter(h=>h.payStatus==='ชำระแล้ว').reduce((s,h)=>s+h.total,0)+' บาท';
   document.getElementById('unpaidTotal').textContent=
-    sales.filter(h=>h.payStatus==='ยังไม่ชำระ').reduce((s,h)=>s+(Number(h.total)||0),0).toLocaleString('th-TH')+' บาท';
-
-  let paymentBox=document.getElementById('paymentBreakdown');
-  if(!paymentBox){
-    const unpaidEl=document.getElementById('unpaidTotal');
-    if(unpaidEl && unpaidEl.parentElement){
-      unpaidEl.parentElement.insertAdjacentHTML('afterend',
-        `<div id="paymentBreakdown" style="margin-top:18px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#fff7fb,#f5f0ff);border:1px solid #f0e2f2;">
-          <h3 style="margin:0 0 12px;color:#76518e;">💳 ยอดแยกตามช่องทางชำระ</h3>
-          <div id="paymentBreakdownCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;"></div>
-          <div id="paymentBreakdownTotal" style="margin-top:12px;padding-top:12px;border-top:1px dashed #d9c9df;font-weight:700;"></div>
-          <p style="margin:8px 0 0;font-size:12px;color:#887b91;">คำนวณยอดรับจริงจากรายการที่เลือกสถานะ “ชำระแล้ว” และแสดงยอดค้างแยกต่างหาก</p>
-        </div>`);
-      paymentBox=document.getElementById('paymentBreakdown');
-    }
-  }
-
-  if(paymentBox){
-    const methods=['Airbnb','เงินสด','โอนเงิน','บัตรเครดิต'];
-    const cards=methods.map(method=>{
-      const methodSales=sales.filter(h=>(h.payment||'')===method);
-      const paid=methodSales.filter(h=>h.payStatus==='ชำระแล้ว')
-        .reduce((sum,h)=>sum+(Number(h.total)||0),0);
-      const unpaid=methodSales.filter(h=>h.payStatus==='ยังไม่ชำระ')
-        .reduce((sum,h)=>sum+(Number(h.total)||0),0);
-      return {method,paid,unpaid};
-    });
-    const fmt=n=>Number(n||0).toLocaleString('th-TH');
-    document.getElementById('paymentBreakdownCards').innerHTML=cards.map(c=>`
-      <div style="background:#ffffff;padding:12px;border-radius:14px;border:1px solid #eee3f1;">
-        <div style="font-size:13px;color:#7d6b86;">${safe(c.method)}</div>
-        <div style="font-size:21px;font-weight:800;color:#604477;margin:5px 0;">${fmt(c.paid)} ฿</div>
-        <div style="font-size:12px;color:#6f9b7a;">รับแล้ว</div>
-        <div style="font-size:12px;color:#a47b54;margin-top:5px;">ค้าง ${fmt(c.unpaid)} ฿</div>
-      </div>`).join('');
-
-    const received=cards.reduce((sum,c)=>sum+c.paid,0);
-    const pending=cards.reduce((sum,c)=>sum+c.unpaid,0);
-    document.getElementById('paymentBreakdownTotal').innerHTML=
-      `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <span>💚 ยอดรับชำระรวม</span><strong>${fmt(received)} บาท</strong>
-       </div>
-       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px;color:#a47b54;">
-        <span>⏳ ยอดค้างชำระรวม</span><strong>${fmt(pending)} บาท</strong>
-       </div>`;
-  }
+    sales.filter(h=>h.payStatus==='ยังไม่ชำระ').reduce((s,h)=>s+h.total,0)+' บาท';
 
   const counts={};
   sales.forEach(h=>(h.items||[]).forEach(i=>{
-    counts[i.name]=(counts[i.name]||0)+Number(i.qty||0);
+    counts[i.name]=(counts[i.name]||0)+i.qty;
   }));
 
   const best=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
@@ -534,26 +481,52 @@ async function checkout(){
 }
 
 async function addStock(){
-  if(!dataReady)return alert('กำลังโหลดข้อมูล กรุณารอสักครู่');
+  const message=document.getElementById('stockMessage');
+  const button=document.getElementById('addStockButton');
+  const setMessage=(text)=>{ if(message) message.textContent=text; };
 
-  const id=Number(document.getElementById('stockProduct').value);
-  const amount=Number(document.getElementById('stockAmount').value);
-  const staff=document.getElementById('stockStaff').value.trim();
+  if(!dataReady){
+    setMessage('ยังเชื่อมต่อฐานข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ');
+    alert('ยังโหลดข้อมูลไม่สำเร็จ กรุณารีเฟรชหน้าเว็บก่อนเติมสต๊อก');
+    return;
+  }
 
-  if(!Number.isInteger(amount)||amount<=0)
-    return alert('กรุณากรอกจำนวนเต็มมากกว่า 0');
-  if(!staff)return alert('กรุณากรอกชื่อพนักงาน');
+  const productField=document.getElementById('stockProduct');
+  const amountField=document.getElementById('stockAmount');
+  const staffField=document.getElementById('stockStaff');
+  const id=Number(productField.value);
+  const amount=Number(amountField.value);
+  const staff=staffField.value.trim();
 
+  if(!id || !products.some(p=>Number(p.id)===id)){
+    setMessage('กรุณาเลือกสินค้า'); alert('กรุณาเลือกสินค้า'); return;
+  }
+  if(!Number.isInteger(amount)||amount<=0){
+    setMessage('กรุณากรอกจำนวนเต็มมากกว่า 0'); alert('กรุณากรอกจำนวนเต็มมากกว่า 0'); amountField.focus(); return;
+  }
+  if(!staff){
+    setMessage('กรุณากรอกชื่อพนักงาน'); alert('กรุณากรอกชื่อพนักงาน'); staffField.focus(); return;
+  }
+
+  if(button) button.disabled=true;
+  setMessage('กำลังบันทึกข้อมูลลง Google Sheets...');
   try{
-    await api('addStock',{id,qty:amount,staff});
-    document.getElementById('stockAmount').value='';
-    await loadData(false);
+    const result=await api('addStock',{id,qty:amount,staff});
+    const refreshed=await loadData(false);
+    amountField.value='';
+    setMessage(refreshed ? `เติมสต๊อกสำเร็จ 💗 คงเหลือ ${result.stock ?? (products.find(p=>Number(p.id)===id)?.stock ?? '')} ชิ้น` : 'บันทึกแล้ว แต่โหลดข้อมูลล่าสุดไม่สำเร็จ กรุณารีเฟรช');
     alert('เติมสต๊อกเรียบร้อย 🌷');
   }catch(error){
+    setMessage('บันทึกไม่สำเร็จ: '+error.message);
     alert('เติมสต๊อกไม่สำเร็จ: '+error.message);
     await loadData(false);
+  }finally{
+    if(button) button.disabled=false;
   }
 }
+
+// ทำให้ปุ่มเรียกฟังก์ชันได้แน่นอนจาก onclick ในหน้าเว็บ
+window.addStock=addStock;
 
 async function changeStatus(id,value){
   if(!['ชำระแล้ว','ยังไม่ชำระ'].includes(value))return;
@@ -733,7 +706,12 @@ async function startApp(){
 }
 
 startApp();
+
 </script>
 </body>
 </html>
- 
+
+
+
+
+
