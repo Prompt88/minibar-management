@@ -168,6 +168,11 @@ footer{text-align:center;padding:16px;color:#a395ad;font-size:12px}
   <p>ยอดค้างชำระ: <b id="unpaidTotal">0 บาท</b></p>
  </div>
  <div class="panel">
+  <h2>💳 ยอดรับเงินจริงแยกตามช่องทาง</h2>
+  <p class="muted">นับเฉพาะรายการที่มีสถานะ “ชำระแล้ว” และแยกตามวิธีชำระเงินของรายการนั้น</p>
+  <div id="paymentBreakdown"></div>
+ </div>
+ <div class="panel">
   <h2>🍭 สินค้าขายดี</h2>
   <div id="bestSellers"></div>
  </div>
@@ -401,7 +406,23 @@ function renderReport(){
   document.getElementById('paidTotal').textContent=
     sales.filter(h=>h.payStatus==='ชำระแล้ว').reduce((s,h)=>s+h.total,0)+' บาท';
   document.getElementById('unpaidTotal').textContent=
-    sales.filter(h=>h.payStatus==='ยังไม่ชำระ').reduce((s,h)=>s+h.total,0)+' บาท';
+    sales.filter(h=>h.payStatus==='ยังไม่ชำระ').reduce((s,h)=>s+(Number(h.total)||0),0)+' บาท';
+
+  // แยกยอดรับเงินจริงตามช่องทาง โดยนับเฉพาะรายการที่ชำระแล้ว
+  const paymentMethods=['Airbnb','เงินสด','โอนเงิน','บัตรเครดิต'];
+  const paidSales=sales.filter(h=>h.payStatus==='ชำระแล้ว');
+  const paymentTotals=Object.fromEntries(paymentMethods.map(method=>[
+    method,
+    paidSales.filter(h=>h.payment===method)
+      .reduce((sum,h)=>sum+(Number(h.total)||0),0)
+  ]));
+  const receivedTotal=Object.values(paymentTotals)
+    .reduce((sum,amount)=>sum+amount,0);
+  document.getElementById('paymentBreakdown').innerHTML=
+    '<div class="scroll"><table><tr><th>ช่องทางชำระเงิน</th><th>ยอดรับแล้ว</th></tr>'+
+    paymentMethods.map(method=>`<tr><td>${safe(method)}</td><td><b>${paymentTotals[method].toLocaleString('th-TH')} บาท</b></td></tr>`).join('')+
+    `<tr><th>รวมยอดรับเงินจริง</th><th>${receivedTotal.toLocaleString('th-TH')} บาท</th></tr>`+
+    '</table></div>';
 
   const counts={};
   sales.forEach(h=>(h.items||[]).forEach(i=>{
@@ -710,8 +731,3 @@ startApp();
 </script>
 </body>
 </html>
-
-
-
-
-
